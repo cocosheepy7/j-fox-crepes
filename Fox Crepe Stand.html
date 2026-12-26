@@ -504,13 +504,22 @@
   <script type="module">
     /* ================================================================
        FIREBASE SETUP (Leaderboards & Persistence)
-       Follows strict paths, auth-before-queries, and simple collection fetches
        ================================================================ */
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fox-crepe-stand';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB9ql4M-6iNeBTyyp2UIk2bI_jUg8rcQOU",
+      authDomain: "j-fox-crepes.firebaseapp.com",
+      projectId: "j-fox-crepes",
+      storageBucket: "j-fox-crepes.firebasestorage.app",
+      messagingSenderId: "330020200914",
+      appId: "1:330020200914:web:cb75633d7506677b10680b",
+      measurementId: "G-NB1P0JM6RN"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'j-fox-crepes';
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -520,11 +529,9 @@
 
     async function initFirebase() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          document.getElementById('lb-status').textContent = 'Local';
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -537,6 +544,7 @@
         currentUser = auth.currentUser;
         firebaseReady = Boolean(currentUser);
         if (firebaseReady) {
+          document.getElementById('lb-status').textContent = 'Live';
           subscribeLeaderboard();
         }
       } catch (err) {
