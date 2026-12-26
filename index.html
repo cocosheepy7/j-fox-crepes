@@ -301,38 +301,38 @@
         <!-- Top Row: 3 Topping Bins -->
         <div class="grid grid-cols-3 gap-1.5 shrink-0">
           <!-- Topping: Strawberry -->
-          <button data-topping="strawberry" class="station-btn topping-btn rounded-xl bg-[#ffe0e9] border-2 border-[#f2849e] p-1 flex flex-col items-center justify-center h-[56px]">
-            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-strawberry"></div>
-            <span class="text-[9px] font-bold text-[#9e2a4a] leading-none mt-0.5">Berry</span>
+          <button data-topping="strawberry" aria-label="Strawberry" class="station-btn topping-btn rounded-xl bg-[#b8dbe0] border-2 border-[#7bb5be] p-0.5 flex items-center justify-center h-[58px] overflow-hidden">
+            <img src="images/bin_strawberry.png" alt="Strawberry" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-9 h-9 items-center justify-center" id="icon-bin-strawberry"></div>
           </button>
           <!-- Topping: Banana -->
-          <button data-topping="banana" class="station-btn topping-btn rounded-xl bg-[#fff8d6] border-2 border-[#e9c46a] p-1 flex flex-col items-center justify-center h-[56px]">
-            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-banana"></div>
-            <span class="text-[9px] font-bold text-[#8a6508] leading-none mt-0.5">Banana</span>
+          <button data-topping="banana" aria-label="Banana" class="station-btn topping-btn rounded-xl bg-[#b8dbe0] border-2 border-[#7bb5be] p-0.5 flex items-center justify-center h-[58px] overflow-hidden">
+            <img src="images/bin_banana.png" alt="Banana" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-9 h-9 items-center justify-center" id="icon-bin-banana"></div>
           </button>
           <!-- Topping: Chocolate -->
-          <button data-topping="chocolate" class="station-btn topping-btn rounded-xl bg-[#efe1d6] border-2 border-[#8d5b4c] p-1 flex flex-col items-center justify-center h-[56px]">
-            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-chocolate"></div>
-            <span class="text-[9px] font-bold text-[#4e2d1f] leading-none mt-0.5">Choco</span>
+          <button data-topping="chocolate" aria-label="Chocolate" class="station-btn topping-btn rounded-xl bg-[#b8dbe0] border-2 border-[#7bb5be] p-0.5 flex items-center justify-center h-[58px] overflow-hidden">
+            <img src="images/bin_chocolate.png" alt="Chocolate" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-9 h-9 items-center justify-center" id="icon-bin-chocolate"></div>
           </button>
         </div>
 
         <!-- Second Row: Whip Cream + 2 Sauces under toppings -->
         <div class="grid grid-cols-3 gap-1.5 shrink-0">
           <!-- Whip Cream -->
-          <button id="whip-btn" class="station-btn rounded-xl bg-white border-2 border-[#d9c5b2] p-1 flex flex-col items-center justify-center h-[50px]">
-            <div class="w-7 h-6 flex items-center justify-center" id="icon-whip"></div>
-            <span class="text-[8.5px] font-bold text-[#6c4f3d] leading-none mt-0.5">Whip</span>
+          <button id="whip-btn" aria-label="Whip Cream" class="station-btn rounded-xl bg-transparent border-0 p-0 flex items-center justify-center h-[54px] shadow-none">
+            <img src="images/btn_whip.png" alt="Whip Cream" class="w-full h-full object-contain drop-shadow" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-8 h-7 items-center justify-center" id="icon-whip"></div>
+          </button>
+          <!-- Berry Sauce -->
+          <button data-sauce="berry" aria-label="Berry Sauce" class="station-btn sauce-btn rounded-full bg-transparent border-0 p-0 flex items-center justify-center h-[54px] shadow-none">
+            <img src="images/btn_sauce_berry.png" alt="Berry Sauce" class="h-full aspect-square object-contain drop-shadow" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-7 h-7 items-center justify-center" id="icon-sauce-berry"></div>
           </button>
           <!-- Chocolate Sauce -->
-          <button data-sauce="choco" class="station-btn sauce-btn rounded-xl bg-[#e8d6cb] border-2 border-[#7f4f24] p-1 flex flex-col items-center justify-center h-[50px]">
-            <div class="w-6 h-6 flex items-center justify-center" id="icon-sauce-choco"></div>
-            <span class="text-[8.5px] font-bold text-[#4a2b13] leading-none mt-0.5">Choco</span>
-          </button>
-          <!-- Strawberry Sauce -->
-          <button data-sauce="berry" class="station-btn sauce-btn rounded-xl bg-[#ffdce5] border-2 border-[#e05780] p-1 flex flex-col items-center justify-center h-[50px]">
-            <div class="w-6 h-6 flex items-center justify-center" id="icon-sauce-berry"></div>
-            <span class="text-[8.5px] font-bold text-[#8e2245] leading-none mt-0.5">Berry</span>
+          <button data-sauce="choco" aria-label="Chocolate Sauce" class="station-btn sauce-btn rounded-full bg-transparent border-0 p-0 flex items-center justify-center h-[54px] shadow-none">
+            <img src="images/btn_sauce_choco.png" alt="Chocolate Sauce" class="h-full aspect-square object-contain drop-shadow" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-7 h-7 items-center justify-center" id="icon-sauce-choco"></div>
           </button>
         </div>
 
@@ -354,21 +354,21 @@
       <!-- RIGHT COLUMN: Single Drink Machine (2 options + 1 cup) + Trash Bin -->
       <div class="flex-1 flex flex-col gap-2 min-w-[96px] max-w-[122px]">
         <!-- Single Drink Machine -->
-        <div class="flex-1 rounded-2xl bg-[#d6ccc2] border-[3px] border-[#8c7a6b] p-1.5 flex flex-col gap-1.5 shadow-[0_4px_0_rgba(92,61,46,0.22)]">
-          <!-- Two Option Buttons: Cola | Lemon -->
-          <div class="grid grid-cols-2 gap-1 shrink-0">
-            <button data-drink="cola" class="station-btn drink-opt-btn rounded-xl bg-[#e3d5ca] border-2 border-[#6b4423] py-1.5 px-0.5 flex flex-col items-center justify-center">
-              <span class="text-[9.5px] font-bold text-[#3f2314] leading-none">Cola</span>
+        <div class="flex-1 rounded-2xl bg-[#2f2f2f] border-[3px] border-[#5c5c5c] p-1.5 flex flex-col gap-1.5 shadow-[0_4px_0_rgba(92,61,46,0.22)]">
+          <!-- Two Option Buttons: Cola | Lemon (Image Only) -->
+          <div class="grid grid-cols-2 gap-1 shrink-0 h-[72px]">
+            <button data-drink="cola" aria-label="Cola" class="station-btn drink-opt-btn rounded-lg bg-[#c40000] border border-white/40 p-0 overflow-hidden flex items-center justify-center">
+              <img src="images/btn_cola.png" alt="Cola" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <span class="hidden text-[9.5px] font-bold text-white leading-none">Cola</span>
             </button>
-            <button data-drink="lemonade" class="station-btn drink-opt-btn rounded-xl bg-[#fff3b0] border-2 border-[#f4a261] py-1.5 px-0.5 flex flex-col items-center justify-center">
-              <span class="text-[9.5px] font-bold text-[#9c5a00] leading-none">Lemon</span>
+            <button data-drink="lemonade" aria-label="Lemonade" class="station-btn drink-opt-btn rounded-lg bg-[#fff3b0] border border-white/40 p-0 overflow-hidden flex items-center justify-center">
+              <img src="images/btn_lemon.png" alt="Lemonade" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <span class="hidden text-[9.5px] font-bold text-[#9c5a00] leading-none">Lemon</span>
             </button>
           </div>
 
           <!-- Dispenser Nozzle & Single Cup Bay -->
-          <div class="flex-1 rounded-xl bg-[#ede0d4] border-2 border-[#b09f90] relative flex flex-col items-center justify-end p-1.5 overflow-hidden">
-            <!-- Nozzle -->
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-3.5 bg-[#6c757d] rounded-b-md border-x-2 border-b-2 border-[#495057] z-10"></div>
+          <div class="flex-1 rounded-xl bg-[#3a3a3a] border-2 border-[#1f1f1f] relative flex flex-col items-center justify-end p-1.5 overflow-hidden">
             <!-- Pouring Stream -->
             <div id="drink-stream" class="hidden absolute top-3.5 left-1/2 -translate-x-1/2 w-1.5 bottom-6 z-0 rounded-full opacity-90"></div>
 
@@ -382,15 +382,15 @@
           </div>
         </div>
 
-        <!-- Trash Bin -->
-        <button id="trash-btn" title="Discard Crepe or Drink" class="station-btn w-full h-[58px] shrink-0 rounded-2xl bg-[#e5e7eb] border-2 border-[#6b7280] flex flex-col items-center justify-center p-1">
-          <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none">
+        <!-- Trash Bin (Image Only) -->
+        <button id="trash-btn" aria-label="Trash" title="Discard Crepe or Drink" class="station-btn w-full h-[58px] shrink-0 rounded-2xl bg-[#9aa5b1] border-2 border-[#d1d9e0] flex items-center justify-center p-0 overflow-hidden">
+          <img src="images/btn_trash.png" alt="Trash" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="hidden w-7 h-7" viewBox="0 0 48 48" fill="none">
             <rect x="12" y="14" width="24" height="28" rx="4" fill="#9ca3af" stroke="#374151" stroke-width="2.5"/>
             <path d="M9 14H39" stroke="#374151" stroke-width="3" stroke-linecap="round"/>
             <path d="M18 14V10C18 8.9 18.9 8 20 8H28C29.1 8 30 8.9 30 10V14" stroke="#374151" stroke-width="2.5"/>
             <path d="M19 22V35M24 22V35M29 22V35" stroke="#e5e7eb" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
-          <span class="text-[8.5px] font-bold text-[#374151] leading-none mt-0.5">Trash</span>
         </button>
       </div>
     </section>
@@ -1177,7 +1177,7 @@
 
       // Render SVG on stove
       if (!crepe.batter) {
-        view.innerHTML = `<div class="text-[11px] font-bold text-white/35 tracking-wide">HOT STOVE</div>`;
+        view.innerHTML = '';
         if (chips) chips.innerHTML = '';
         return;
       }
@@ -1221,13 +1221,14 @@
           : '';
 
         view.innerHTML = `
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <circle cx="50" cy="50" r="44" fill="#f4cf96" stroke="#c89550" stroke-width="3"/>
-            <circle cx="50" cy="50" r="39" fill="none" stroke="#e0b06e" stroke-width="1.5" stroke-dasharray="4 4"/>
-            ${whipLayer}
-            ${topLayers}
-            ${sauceLayer}
-          </svg>
+          <div class="relative w-full h-full flex items-center justify-center">
+            <img src="images/crepe_base.png" alt="Crepe Base" class="absolute inset-0 w-full h-full object-contain" onerror="this.style.display='none';" />
+            <svg viewBox="0 0 100 100" class="relative w-full h-full">
+              ${whipLayer}
+              ${topLayers}
+              ${sauceLayer}
+            </svg>
+          </div>
         `;
       }
 
