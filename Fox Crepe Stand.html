@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fox Crepe Stand</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #ffe9ec 0%, #fff4dc 50%, #e5f5f0 100%);
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile-first 9:16 phone frame on desktop, full screen on mobile */
+    #game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      background: #fff9f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      #game-shell {
+        width: min(420px, calc(94dvh * 9 / 16));
+        height: min(94dvh, 840px);
+        border-radius: 36px;
+        border: 8px solid #5c3d2e;
+        box-shadow: 0 24px 60px rgba(92, 61, 46, 0.25), 0 0 0 2px #f5d6b8 inset;
+      }
+    }
+
+    /* Cafe awning stripe pattern */
+    .awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #ff8fa3 0px,
+        #ff8fa3 22px,
+        #fff5f7 22px,
+        #fff5f7 44px
+      );
+      height: 12px;
+      border-bottom: 3px solid #e06b82;
+      flex-shrink: 0;
+    }
+
+    /* Cute pastel wood counter */
+    .counter-bg {
+      background: linear-gradient(180deg, #f9e3c6 0%, #f1cf9f 100%);
+      border-top: 5px solid #d4a373;
+    }
+
+    /* Pressable station buttons */
+    .station-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      box-shadow: 0 4px 0 rgba(92, 61, 46, 0.22), 0 6px 12px rgba(92, 61, 46, 0.1);
+    }
+    .station-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 rgba(92, 61, 46, 0.22);
+    }
+
+    /* Fox Assist gauge pulse */
+    @keyframes foxPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 145, 77, 0.75); }
+      50% { transform: scale(1.08); box-shadow: 0 0 18px 6px rgba(255, 193, 7, 0.85); }
+    }
+    .fox-ready {
+      animation: foxPulse 0.9s infinite ease-in-out;
+    }
+
+    @keyframes foxBounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .fox-assist-active {
+      animation: foxBounce 0.45s infinite ease-in-out;
+    }
+
+    /* Floating score text */
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      30% { transform: translate(-50%, -18px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+    }
+    .float-score {
+      animation: floatUp 0.85s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Customer pop-in */
+    @keyframes popIn {
+      0% { transform: translateY(24px) scale(0.7); opacity: 0; }
+      70% { transform: translateY(-4px) scale(1.04); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .customer-enter {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Smooth customer fade-in and fade-out */
+    @keyframes custFadeIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cust-fade-in {
+      animation: custFadeIn 0.45s ease-out forwards;
+    }
+
+    @keyframes custFadeOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.92); }
+    }
+    .cust-fade-out {
+      animation: custFadeOut 0.48s ease-in forwards;
+      pointer-events: none;
+    }
+
+    /* Selected item highlight */
+    .selected-item {
+      box-shadow: 0 0 0 3px #ff7b29, 0 0 16px rgba(255, 123, 41, 0.75) !important;
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    /* Subtle ready pulse for drinks */
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #22c55e, 0 4px 0 rgba(92, 61, 46, 0.22); }
+      50% { box-shadow: 0 0 0 3px #4ade80, 0 0 12px rgba(34, 197, 94, 0.6); }
+    }
+    .drink-ready {
+      animation: readyPulse 1.1s infinite ease-in-out;
+    }
+
+    /* Subtle wiggle for matching customer */
+    @keyframes gentleShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+    .shake {
+      animation: gentleShake 0.25s ease-in-out 2;
+    }
+
+    @keyframes hintBob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-5px); }
+    }
+    .hint-badge {
+      animation: hintBob 1s infinite ease-in-out;
+    }
+
+    @keyframes sparkleSpin {
+      0% { transform: scale(0.5) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+      100% { transform: scale(0.5) rotate(360deg); opacity: 0; }
+    }
+    .sparkle-el {
+      animation: sparkleSpin 1s infinite ease-in-out;
+    }
+
+    /* Highlight ring for matching orders */
+    .match-glow {
+      box-shadow: 0 0 0 3px #22c55e, 0 0 14px rgba(34, 197, 94, 0.6) !important;
+    }
+
+    /* Custom scrollbar for leaderboard */
+    .lb-scroll::-webkit-scrollbar { width: 5px; }
+    .lb-scroll::-webkit-scrollbar-thumb { background: #e6b89c; border-radius: 99px; }
+
+    /* Griddle surface */
+    .stove-ring {
+      background: radial-gradient(circle at 35% 30%, #4b5563 0%, #27272a 70%, #18181b 100%);
+      border: 6px solid #e5e7eb;
+      box-shadow: inset 0 6px 14px rgba(0,0,0,0.55), 0 6px 0 #b08968, 0 10px 18px rgba(92,61,46,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Cafe Awning Top Border -->
+    <div class="awning"></div>
+
+    <!-- ================= TOP HUD BAR ================= -->
+    <header class="px-3 pt-2 pb-1.5 flex items-center justify-between gap-2 bg-[#fff9f0] shrink-0 z-20">
+      <!-- Left: Timer & Score -->
+      <div class="flex-1 flex flex-col gap-1 min-w-0">
+        <!-- Timer Bar -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm leading-none" aria-hidden="true">⏰</span>
+          <div class="flex-1 h-4 bg-[#f3e1d3] rounded-full overflow-hidden border-2 border-[#d4a373] relative">
+            <div id="timer-bar" class="h-full bg-gradient-to-r from-[#4ade80] to-[#facc15] transition-all duration-150 rounded-full" style="width: 100%;"></div>
+          </div>
+          <span id="timer-text" class="text-sm font-bold text-[#5c3d2e] w-7 text-right tabular-nums">60</span>
+        </div>
+        <!-- Score + Combo + Mute -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 bg-[#fff0c2] border-2 border-[#f4b942] rounded-full px-2.5 py-0.5 shadow-sm">
+            <span class="text-sm leading-none">⭐</span>
+            <span id="score-text" class="text-sm font-bold text-[#7c4a03] tabular-nums">0</span>
+          </div>
+          <div id="combo-badge" class="hidden items-center bg-[#ff8fa3] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+            x2
+          </div>
+          <button id="mute-btn" title="Toggle Sound" class="ml-auto w-7 h-7 rounded-full bg-[#f3e1d3] border-2 border-[#d4a373] flex items-center justify-center text-xs text-[#5c3d2e] active:scale-90 transition">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Fox Assist Circular Gauge -->
+      <button id="fox-assist-btn" aria-label="Fox Assist Gauge" class="relative w-16 h-16 shrink-0 rounded-full bg-[#fff1e6] border-2 border-[#f4a261] flex items-center justify-center shadow-md active:scale-95 transition">
+        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#f5d5c0" stroke-width="6" />
+          <circle id="fox-gauge-ring" cx="32" cy="32" r="27" fill="none" stroke="#ff7b29" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65" class="transition-all duration-300" />
+        </svg>
+        <!-- Cute SVG Fox Face -->
+        <svg class="w-10 h-10 relative z-10" viewBox="0 0 64 64" fill="none">
+          <!-- Ears -->
+          <path d="M12 26L17 8L29 19Z" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M16 22L18.5 13L25 19Z" fill="#ffd6ba"/>
+          <path d="M52 26L47 8L35 19Z" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M48 22L45.5 13L39 19Z" fill="#ffd6ba"/>
+          <!-- Head -->
+          <ellipse cx="32" cy="36" rx="22" ry="18" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5"/>
+          <!-- Cheeks -->
+          <path d="M10 38C10 47 20 54 32 54C24 47 21 41 18 35C14 35 10 36 10 38Z" fill="#fff9f0"/>
+          <path d="M54 38C54 47 44 54 32 54C40 47 43 41 46 35C50 35 54 36 54 38Z" fill="#fff9f0"/>
+          <ellipse cx="32" cy="46" rx="9" ry="7" fill="#fff9f0"/>
+          <!-- Eyes -->
+          <circle cx="23" cy="34" r="3" fill="#5c3d2e"/>
+          <circle cx="41" cy="34" r="3" fill="#5c3d2e"/>
+          <circle cx="24" cy="33" r="1" fill="#fff"/>
+          <circle cx="42" cy="33" r="1" fill="#fff"/>
+          <!-- Blush -->
+          <ellipse cx="18" cy="40" rx="3.2" ry="1.8" fill="#ff9ebb" opacity="0.8"/>
+          <ellipse cx="46" cy="40" rx="3.2" ry="1.8" fill="#ff9ebb" opacity="0.8"/>
+          <!-- Nose & Smile -->
+          <path d="M29.5 41.5L34.5 41.5L32 44.5Z" fill="#5c3d2e"/>
+          <path d="M28 46.5Q32 49.5 36 46.5" stroke="#5c3d2e" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span id="fox-ready-tag" class="hidden absolute -bottom-1.5 bg-[#ff6b00] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white shadow">TAP!</span>
+      </button>
+    </header>
+
+    <!-- Fox Auto-Assist Banner -->
+    <div id="fox-banner" class="hidden items-center justify-center gap-2 bg-gradient-to-r from-[#ff9f43] via-[#ff7b29] to-[#ff9f43] text-white text-xs font-bold py-1 shadow-md z-20 shrink-0">
+      <span class="sparkle-el">✨</span>
+      <span>FOX AUTO-ASSIST! (<span id="fox-assist-timer">7</span>s)</span>
+      <span class="sparkle-el">✨</span>
+    </div>
+
+    <!-- ================= CUSTOMER AREA (Upper Middle) ================= -->
+    <section id="customer-area" class="relative flex-1 min-h-[160px] bg-gradient-to-b from-[#fff2f5] via-[#fff9f0] to-[#fae6d2] px-2 pt-2 pb-1 flex flex-col justify-end overflow-hidden">
+      <!-- Subtle cafe window decor -->
+      <div class="absolute top-2 left-4 w-16 h-10 bg-white/60 rounded-xl border-2 border-[#f2d5c4] pointer-events-none"></div>
+      <div class="absolute top-2 right-4 w-16 h-10 bg-white/60 rounded-xl border-2 border-[#f2d5c4] pointer-events-none"></div>
+
+      <!-- Fox Pop-up Overlay during Assist -->
+      <div id="fox-popup" class="hidden pointer-events-none absolute inset-0 z-30 items-center justify-center bg-[#fff5eb]/45">
+        <div class="fox-assist-active flex flex-col items-center">
+          <div class="text-5xl drop-shadow-md">🦊✨</div>
+          <div class="bg-[#ff7b29] text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg border-2 border-white mt-1">Auto-Serving!</div>
+        </div>
+      </div>
+
+      <!-- Floating Score Container -->
+      <div id="floating-layer" class="pointer-events-none absolute inset-0 z-40 overflow-hidden"></div>
+
+      <!-- 3 Customer Slots -->
+      <div id="customers-row" class="relative z-10 grid grid-cols-3 gap-1.5 w-full items-end h-full max-h-[210px]">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ================= KITCHEN / COUNTER AREA (Bottom Half) ================= -->
+    <section class="counter-bg px-2.5 pt-2.5 pb-2.5 shrink-0 h-[52%] min-h-[295px] max-h-[430px] flex gap-2">
+      <!-- LEFT MAIN AREA: Toppings row on top, Stove + Bowls below -->
+      <div class="flex-[2.25] flex flex-col gap-2 min-w-0">
+        <!-- Top Row: 3 Topping Bins -->
+        <div class="grid grid-cols-3 gap-1.5 shrink-0">
+          <!-- Topping: Strawberry -->
+          <button data-topping="strawberry" class="station-btn topping-btn rounded-xl bg-[#ffe0e9] border-2 border-[#f2849e] p-1 flex flex-col items-center justify-center h-[56px]">
+            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-strawberry"></div>
+            <span class="text-[9px] font-bold text-[#9e2a4a] leading-none mt-0.5">Berry</span>
+          </button>
+          <!-- Topping: Banana -->
+          <button data-topping="banana" class="station-btn topping-btn rounded-xl bg-[#fff8d6] border-2 border-[#e9c46a] p-1 flex flex-col items-center justify-center h-[56px]">
+            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-banana"></div>
+            <span class="text-[9px] font-bold text-[#8a6508] leading-none mt-0.5">Banana</span>
+          </button>
+          <!-- Topping: Chocolate -->
+          <button data-topping="chocolate" class="station-btn topping-btn rounded-xl bg-[#efe1d6] border-2 border-[#8d5b4c] p-1 flex flex-col items-center justify-center h-[56px]">
+            <div class="w-8 h-8 flex items-center justify-center" id="icon-bin-chocolate"></div>
+            <span class="text-[9px] font-bold text-[#4e2d1f] leading-none mt-0.5">Choco</span>
+          </button>
+        </div>
+
+        <!-- Second Row: Whip Cream + 2 Sauces under toppings -->
+        <div class="grid grid-cols-3 gap-1.5 shrink-0">
+          <!-- Whip Cream -->
+          <button id="whip-btn" class="station-btn rounded-xl bg-white border-2 border-[#d9c5b2] p-1 flex flex-col items-center justify-center h-[50px]">
+            <div class="w-7 h-6 flex items-center justify-center" id="icon-whip"></div>
+            <span class="text-[8.5px] font-bold text-[#6c4f3d] leading-none mt-0.5">Whip</span>
+          </button>
+          <!-- Chocolate Sauce -->
+          <button data-sauce="choco" class="station-btn sauce-btn rounded-xl bg-[#e8d6cb] border-2 border-[#7f4f24] p-1 flex flex-col items-center justify-center h-[50px]">
+            <div class="w-6 h-6 flex items-center justify-center" id="icon-sauce-choco"></div>
+            <span class="text-[8.5px] font-bold text-[#4a2b13] leading-none mt-0.5">Choco</span>
+          </button>
+          <!-- Strawberry Sauce -->
+          <button data-sauce="berry" class="station-btn sauce-btn rounded-xl bg-[#ffdce5] border-2 border-[#e05780] p-1 flex flex-col items-center justify-center h-[50px]">
+            <div class="w-6 h-6 flex items-center justify-center" id="icon-sauce-berry"></div>
+            <span class="text-[8.5px] font-bold text-[#8e2245] leading-none mt-0.5">Berry</span>
+          </button>
+        </div>
+
+        <!-- Lower Left Area: Stove centered -->
+        <div class="flex-1 flex flex-col items-center justify-center relative min-h-0">
+          <!-- Stove Button -->
+          <button id="stove-btn" aria-label="Crepe Stove" class="stove-ring relative h-[84%] max-h-[170px] aspect-square rounded-full flex items-center justify-center active:scale-[0.97] transition">
+            <!-- Rendered crepe layers SVG -->
+            <div id="stove-crepe-view" class="w-[86%] h-[86%] flex items-center justify-center pointer-events-none"></div>
+          </button>
+
+          <!-- Step Hint Badge -->
+          <div id="stove-hint" class="hint-badge absolute bottom-0 left-1/2 bg-[#5c3d2e] text-[#fff8ee] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md z-20 whitespace-nowrap border border-white">
+            Tap for Batter!
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Single Drink Machine (2 options + 1 cup) + Trash Bin -->
+      <div class="flex-1 flex flex-col gap-2 min-w-[96px] max-w-[122px]">
+        <!-- Single Drink Machine -->
+        <div class="flex-1 rounded-2xl bg-[#d6ccc2] border-[3px] border-[#8c7a6b] p-1.5 flex flex-col gap-1.5 shadow-[0_4px_0_rgba(92,61,46,0.22)]">
+          <!-- Two Option Buttons: Cola | Lemon -->
+          <div class="grid grid-cols-2 gap-1 shrink-0">
+            <button data-drink="cola" class="station-btn drink-opt-btn rounded-xl bg-[#e3d5ca] border-2 border-[#6b4423] py-1.5 px-0.5 flex flex-col items-center justify-center">
+              <span class="text-[9.5px] font-bold text-[#3f2314] leading-none">Cola</span>
+            </button>
+            <button data-drink="lemonade" class="station-btn drink-opt-btn rounded-xl bg-[#fff3b0] border-2 border-[#f4a261] py-1.5 px-0.5 flex flex-col items-center justify-center">
+              <span class="text-[9.5px] font-bold text-[#9c5a00] leading-none">Lemon</span>
+            </button>
+          </div>
+
+          <!-- Dispenser Nozzle & Single Cup Bay -->
+          <div class="flex-1 rounded-xl bg-[#ede0d4] border-2 border-[#b09f90] relative flex flex-col items-center justify-end p-1.5 overflow-hidden">
+            <!-- Nozzle -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-3.5 bg-[#6c757d] rounded-b-md border-x-2 border-b-2 border-[#495057] z-10"></div>
+            <!-- Pouring Stream -->
+            <div id="drink-stream" class="hidden absolute top-3.5 left-1/2 -translate-x-1/2 w-1.5 bottom-6 z-0 rounded-full opacity-90"></div>
+
+            <!-- Single Cup Button (tap to select when ready) -->
+            <button id="single-cup-btn" aria-label="Drink Cup" class="station-btn relative z-10 w-16 h-[74px] rounded-xl bg-white/75 border-2 border-[#d4a373] flex flex-col items-center justify-center overflow-hidden">
+              <div id="cup-progress" class="absolute bottom-0 left-0 right-0 pointer-events-none transition-all duration-100" style="height: 0%;"></div>
+              <span id="cup-ready-tag" class="hidden absolute top-0.5 right-0.5 bg-[#22c55e] text-white text-[7px] font-bold px-1 rounded-full leading-tight shadow z-20">Ready!</span>
+              <div id="cup-icon" class="w-10 h-10 flex items-center justify-center relative z-10 opacity-35"></div>
+              <span id="cup-label" class="text-[8px] font-bold text-[#7f5539] leading-none mt-0.5 relative z-10">Empty</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Trash Bin -->
+        <button id="trash-btn" title="Discard Crepe or Drink" class="station-btn w-full h-[58px] shrink-0 rounded-2xl bg-[#e5e7eb] border-2 border-[#6b7280] flex flex-col items-center justify-center p-1">
+          <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none">
+            <rect x="12" y="14" width="24" height="28" rx="4" fill="#9ca3af" stroke="#374151" stroke-width="2.5"/>
+            <path d="M9 14H39" stroke="#374151" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 14V10C18 8.9 18.9 8 20 8H28C29.1 8 30 8.9 30 10V14" stroke="#374151" stroke-width="2.5"/>
+            <path d="M19 22V35M24 22V35M29 22V35" stroke="#e5e7eb" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span class="text-[8.5px] font-bold text-[#374151] leading-none mt-0.5">Trash</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= START SCREEN OVERLAY ================= -->
+    <div id="start-screen" class="absolute inset-0 z-50 bg-gradient-to-b from-[#ffe5ec]/95 via-[#fff6e5]/95 to-[#f5e1c8]/98 flex flex-col items-center justify-center p-6 text-center">
+      <!-- Mascot -->
+      <div class="w-28 h-28 rounded-full bg-white border-4 border-[#f4a261] shadow-xl flex items-center justify-center mb-3 fox-assist-active">
+        <svg class="w-20 h-20" viewBox="0 0 64 64" fill="none">
+          <path d="M12 26L17 8L29 19Z" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M16 22L18.5 13L25 19Z" fill="#ffd6ba"/>
+          <path d="M52 26L47 8L35 19Z" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M48 22L45.5 13L39 19Z" fill="#ffd6ba"/>
+          <ellipse cx="32" cy="36" rx="22" ry="18" fill="#ff7b29" stroke="#5c3d2e" stroke-width="2.5"/>
+          <path d="M10 38C10 47 20 54 32 54C24 47 21 41 18 35C14 35 10 36 10 38Z" fill="#fff9f0"/>
+          <path d="M54 38C54 47 44 54 32 54C40 47 43 41 46 35C50 35 54 36 54 38Z" fill="#fff9f0"/>
+          <ellipse cx="32" cy="46" rx="9" ry="7" fill="#fff9f0"/>
+          <circle cx="23" cy="34" r="3" fill="#5c3d2e"/>
+          <circle cx="41" cy="34" r="3" fill="#5c3d2e"/>
+          <circle cx="24" cy="33" r="1" fill="#fff"/>
+          <circle cx="42" cy="33" r="1" fill="#fff"/>
+          <ellipse cx="18" cy="40" rx="3.2" ry="1.8" fill="#ff9ebb" opacity="0.8"/>
+          <ellipse cx="46" cy="40" rx="3.2" ry="1.8" fill="#ff9ebb" opacity="0.8"/>
+          <path d="M29.5 41.5L34.5 41.5L32 44.5Z" fill="#5c3d2e"/>
+          <path d="M28 46.5Q32 49.5 36 46.5" stroke="#5c3d2e" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <h1 class="text-3xl font-bold text-[#5c3d2e] tracking-tight drop-shadow-sm">Fox Crepe Stand</h1>
+      <p class="text-xs font-medium text-[#8d6346] mt-1 mb-5 max-w-[260px]">
+        Bake sweet crepes, pour icy drinks, and fill the Fox Assist gauge for bonus combos!
+      </p>
+
+      <div class="w-full max-w-[250px] flex flex-col gap-2.5">
+        <button id="play-btn" class="station-btn w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#ff8fa3] to-[#f4607b] border-2 border-white text-white text-lg font-bold tracking-wide">
+          ▶ PLAY
+        </button>
+        <button id="open-lb-btn" class="station-btn w-full py-2.5 rounded-2xl bg-[#fff8ee] border-2 border-[#d4a373] text-[#5c3d2e] text-sm font-bold">
+          🏆 Leaderboard
+        </button>
+      </div>
+
+      <!-- Mini How-To-Play -->
+      <div class="mt-6 bg-white/80 border-2 border-[#f2d5c4] rounded-2xl p-3 text-left text-[11px] text-[#6c4f3d] max-w-[280px] space-y-1">
+        <div class="font-bold text-[#5c3d2e] text-center mb-1">Quick Guide</div>
+        <div>1️⃣ Tap Stove → 2️⃣ Whip Cream → 3️⃣ Toppings/Sauce</div>
+        <div>4️⃣ Tap Stove to Fold (auto-selected!) → 5️⃣ Tap Customer!</div>
+        <div>🥤 Tap Drinks to brew, then tap Ready drink → Customer!</div>
+      </div>
+    </div>
+
+    <!-- ================= LEADERBOARD MODAL ================= -->
+    <div id="lb-modal" class="hidden absolute inset-0 z-50 bg-[#5c3d2e]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-[330px] bg-[#fff9f0] rounded-3xl border-4 border-[#d4a373] shadow-2xl p-4 flex flex-col max-h-[82%]">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-lg font-bold text-[#5c3d2e]">🏆 Top 10 Chefs</h2>
+          <button id="close-lb-btn" class="w-8 h-8 rounded-full bg-[#f3e1d3] text-[#5c3d2e] font-bold active:scale-90">✕</button>
+        </div>
+        <div id="lb-list-modal" class="lb-scroll flex-1 overflow-y-auto space-y-1.5 pr-1">
+          <div class="text-center text-xs text-[#8d6346] py-6">Loading scores...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GAME OVER SCREEN OVERLAY ================= -->
+    <div id="gameover-screen" class="hidden absolute inset-0 z-50 bg-[#fff5eb]/96 flex flex-col items-center p-4 overflow-y-auto">
+      <div class="text-3xl mt-1">🎉</div>
+      <h2 class="text-2xl font-bold text-[#5c3d2e]">Time's Up!</h2>
+
+      <!-- Stats Summary -->
+      <div class="grid grid-cols-3 gap-2 w-full max-w-[320px] mt-3">
+        <div class="bg-[#fff0c2] border-2 border-[#f4b942] rounded-2xl p-2 text-center">
+          <div class="text-[10px] font-bold text-[#9c6500]">SCORE</div>
+          <div id="go-score" class="text-lg font-bold text-[#5c3d2e]">0</div>
+        </div>
+        <div class="bg-[#e5f5f0] border-2 border-[#52b788] rounded-2xl p-2 text-center">
+          <div class="text-[10px] font-bold text-[#2d6a4f]">ORDERS</div>
+          <div id="go-orders" class="text-lg font-bold text-[#2d6a4f]">0</div>
+        </div>
+        <div class="bg-[#ffe0e9] border-2 border-[#f2849e] rounded-2xl p-2 text-center">
+          <div class="text-[10px] font-bold text-[#9e2a4a]">MAX COMBO</div>
+          <div id="go-combo" class="text-lg font-bold text-[#9e2a4a]">x1</div>
+        </div>
+      </div>
+
+      <!-- Save Score Box -->
+      <div id="save-score-box" class="w-full max-w-[320px] mt-3 flex gap-2">
+        <input id="nickname-input" type="text" maxlength="12" placeholder="Your nickname..."
+          class="flex-1 px-3 py-2 rounded-xl border-2 border-[#d4a373] bg-white text-sm font-bold text-[#5c3d2e] outline-none focus:border-[#ff7b29]" />
+        <button id="save-score-btn" class="station-btn px-3.5 py-2 rounded-xl bg-[#ff7b29] text-white text-xs font-bold border-2 border-white whitespace-nowrap">
+          Save Score
+        </button>
+      </div>
+      <div id="save-feedback" class="text-[11px] font-bold text-[#2d6a4f] h-4 mt-1"></div>
+
+      <!-- Global Top 10 Leaderboard -->
+      <div class="w-full max-w-[320px] mt-2 bg-white/90 border-2 border-[#e6ccb2] rounded-2xl p-2.5 flex-1 min-h-[160px] max-h-[240px] flex flex-col">
+        <div class="text-xs font-bold text-[#5c3d2e] mb-1.5 flex items-center justify-between">
+          <span>🏆 Global Top 10</span>
+          <span id="lb-status" class="text-[9px] text-[#8d6346] font-normal">Live</span>
+        </div>
+        <div id="lb-list-go" class="lb-scroll flex-1 overflow-y-auto space-y-1 pr-1"></div>
+      </div>
+
+      <button id="replay-btn" class="station-btn w-full max-w-[320px] mt-3 py-3 rounded-2xl bg-gradient-to-b from-[#ff8fa3] to-[#f4607b] border-2 border-white text-white text-base font-bold">
+        ↻ Play Again
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    /* ================================================================
+       FIREBASE SETUP (Leaderboards & Persistence)
+       Follows strict paths, auth-before-queries, and simple collection fetches
+       ================================================================ */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fox-crepe-stand';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+    let leaderboardData = [];
+    let unsubscribeLB = null;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          document.getElementById('lb-status').textContent = 'Local';
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        firebaseReady = Boolean(currentUser);
+        if (firebaseReady) {
+          subscribeLeaderboard();
+        }
+      } catch (err) {
+        console.warn('Firebase unavailable, using in-memory leaderboard:', err);
+        document.getElementById('lb-status').textContent = 'Local';
+      }
+    }
+
+    function subscribeLeaderboard() {
+      if (!firebaseReady || !currentUser || !db) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+      unsubscribeLB = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && typeof d.score === 'number') {
+              rows.push({
+                name: String(d.name || 'Chef').slice(0, 12),
+                score: d.score,
+                orders: d.orders || 0,
+                ts: d.ts || 0
+              });
+            }
+          });
+          rows.sort((a, b) => b.score - a.score || a.ts - b.ts);
+          leaderboardData = rows.slice(0, 10);
+          renderLeaderboard();
+        },
+        (error) => {
+          console.warn('Leaderboard snapshot error:', error);
+        }
+      );
+    }
+
+    async function saveScoreToLeaderboard(name, score, orders) {
+      const cleanName = (name || 'Fox Chef').trim().slice(0, 12) || 'Fox Chef';
+      const entry = { name: cleanName, score, orders, ts: Date.now() };
+
+      // Update local view immediately
+      leaderboardData = [...leaderboardData, entry]
+        .sort((a, b) => b.score - a.score || a.ts - b.ts)
+        .slice(0, 10);
+      renderLeaderboard();
+
+      if (firebaseReady && currentUser && db) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+          await addDoc(colRef, entry);
+          return true;
+        } catch (err) {
+          console.warn('Save failed:', err);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function renderLeaderboard() {
+      const html = leaderboardData.length === 0
+        ? `<div class="text-center text-xs text-[#8d6346] py-5">No scores yet. Be the first!</div>`
+        : leaderboardData.map((row, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+            const bg = idx === 0 ? 'bg-[#fff3c4]' : idx === 1 ? 'bg-[#f1f5f9]' : idx === 2 ? 'bg-[#ffedd5]' : 'bg-[#fffaf5]';
+            return `
+              <div class="flex items-center justify-between ${bg} border border-[#eed7c5] rounded-xl px-2.5 py-1.5 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 font-bold text-center shrink-0">${medal}</span>
+                  <span class="font-bold text-[#5c3d2e] truncate">${escapeHtml(row.name)}</span>
+                </div>
+                <span class="font-bold text-[#ff7b29] tabular-nums ml-2">⭐ ${row.score}</span>
+              </div>
+            `;
+          }).join('');
+      document.getElementById('lb-list-modal').innerHTML = html;
+      document.getElementById('lb-list-go').innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    initFirebase();
+    renderLeaderboard();
+
+    /* ================================================================
+       WEB AUDIO SYNTHESIZER (No external audio files)
+       ================================================================ */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.1, type = 'sine', vol = 0.12, slideTo = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      batter: () => { playTone(260, 0.12, 'triangle', 0.14, 420); },
+      whip: () => { playTone(520, 0.08, 'sine', 0.1, 680); },
+      topping: () => { playTone(660, 0.07, 'sine', 0.11, 880); },
+      sauce: () => { playTone(380, 0.1, 'triangle', 0.1, 560); },
+      fold: () => { playTone(340, 0.12, 'sine', 0.12, 620); setTimeout(() => playTone(680, 0.09, 'sine', 0.09), 60); },
+      drink: () => { playTone(580, 0.08, 'sine', 0.12, 920); setTimeout(() => playTone(880, 0.1, 'triangle', 0.08), 55); },
+      serve: () => {
+        playTone(523, 0.1, 'triangle', 0.13);
+        setTimeout(() => playTone(659, 0.1, 'triangle', 0.13), 70);
+        setTimeout(() => playTone(784, 0.16, 'triangle', 0.14), 140);
+      },
+      trash: () => { playTone(200, 0.12, 'sawtooth', 0.08, 110); },
+      error: () => { playTone(180, 0.14, 'square', 0.06, 130); },
+      foxStart: () => {
+        [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.14), i * 65));
+      },
+      gameOver: () => {
+        [523, 494, 440, 392].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.12), i * 110));
+      }
+    };
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    /* ================================================================
+       CUTE INLINE SVG ASSETS
+       ================================================================ */
+    const ICONS = {
+      strawberry: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M18 32C11 32 6 22 7 15C8 10 13 9 18 9C23 9 28 10 29 15C30 22 25 32 18 32Z" fill="#ff4d6d" stroke="#800f2f" stroke-width="2"/><path d="M12 10L18 4L24 10L20 12L18 9L16 12Z" fill="#40c057" stroke="#2b8a3e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="18" r="1.2" fill="#ffe3e3"/><circle cx="22" cy="18" r="1.2" fill="#ffe3e3"/><circle cx="18" cy="23" r="1.2" fill="#ffe3e3"/><circle cx="14" cy="25" r="1.1" fill="#ffe3e3"/><circle cx="22" cy="25" r="1.1" fill="#ffe3e3"/></svg>`,
+      banana: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M9 26C16 28 26 21 27 9C27.5 19 20 31 8 29C6.5 28.5 7 25.5 9 26Z" fill="#ffd43b" stroke="#9c6f00" stroke-width="2" stroke-linejoin="round"/><path d="M25.5 8L28 6.5L28.5 9.5Z" fill="#5c3d2e"/></svg>`,
+      chocolate: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect x="7" y="8" width="22" height="20" rx="4" fill="#6f4e37" stroke="#3e2723" stroke-width="2"/><path d="M7 18H29M18 8V28" stroke="#3e2723" stroke-width="1.8"/><rect x="10" y="11" width="5" height="4" rx="1" fill="#8d6e63" opacity="0.6"/><rect x="21" y="11" width="5" height="4" rx="1" fill="#8d6e63" opacity="0.6"/></svg>`,
+      whip: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M8 26C8 21 11 19 14 19C14 15 16 12 18 8C20 12 22 15 22 19C25 19 28 21 28 26C28 29 24 30 18 30C12 30 8 29 8 26Z" fill="#ffffff" stroke="#b08968" stroke-width="2" stroke-linejoin="round"/><path d="M12 24Q18 22 24 24" stroke="#e6d5c3" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`,
+      sauceChoco: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M15 6H21L20 11H16L15 6Z" fill="#5c3d2e"/><rect x="11" y="11" width="14" height="20" rx="4" fill="#6f4e37" stroke="#3e2723" stroke-width="2"/><path d="M14 17H22" stroke="#d7ccc8" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      sauceBerry: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M15 6H21L20 11H16L15 6Z" fill="#e05780"/><rect x="11" y="11" width="14" height="20" rx="4" fill="#ff4d6d" stroke="#800f2f" stroke-width="2"/><path d="M14 17H22" stroke="#ffe3e3" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      lemonade: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M11 10L13 31H23L25 10Z" fill="#ffe066" stroke="#9c5a00" stroke-width="2" stroke-linejoin="round"/><path d="M18 10L23 3" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="21" r="3" fill="#fff9db" opacity="0.8"/><path d="M10 10H26" stroke="#9c5a00" stroke-width="2" stroke-linecap="round"/></svg>`,
+      cola: `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M11 10L13 31H23L25 10Z" fill="#6f4e37" stroke="#3e2723" stroke-width="2" stroke-linejoin="round"/><path d="M18 10L22 3" stroke="#ff8fa3" stroke-width="2.5" stroke-linecap="round"/><rect x="14" y="18" width="4" height="4" rx="1" fill="#d7ccc8" opacity="0.7"/><path d="M10 10H26" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/></svg>`
+    };
+
+    // Populate station button icons
+    document.getElementById('icon-bin-strawberry').innerHTML = ICONS.strawberry;
+    document.getElementById('icon-bin-banana').innerHTML = ICONS.banana;
+    document.getElementById('icon-bin-chocolate').innerHTML = ICONS.chocolate;
+    document.getElementById('icon-whip').innerHTML = ICONS.whip;
+    document.getElementById('icon-sauce-choco').innerHTML = ICONS.sauceChoco;
+    document.getElementById('icon-sauce-berry').innerHTML = ICONS.sauceBerry;
+
+    const CUSTOMER_STYLES = [
+      { ear: 'cat', bg: '#ffd6e0', skin: '#fff1e6', hair: '#ff8fa3', cheek: '#ff8fa3' },
+      { ear: 'bear', bg: '#e6ccb2', skin: '#f5e1c8', hair: '#b08968', cheek: '#ff9ebb' },
+      { ear: 'bunny', bg: '#e0e7ff', skin: '#fff8f0', hair: '#a5b4fc', cheek: '#fda4af' },
+      { ear: 'fox', bg: '#fed7aa', skin: '#fff1e6', hair: '#fb923c', cheek: '#ff9ebb' },
+      { ear: 'cat', bg: '#d8f3dc', skin: '#fff9f0', hair: '#74c69d', cheek: '#ff8fa3' }
+    ];
+
+    function sameSortedArray(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+
+    function getCustomerAvatarSVG(style, pose = 'waiting') {
+      let ears = '';
+      if (style.ear === 'cat') {
+        ears = `<path d="M14 26L18 11L28 20Z" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M46 26L42 11L32 20Z" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2" stroke-linejoin="round"/>`;
+      } else if (style.ear === 'bear') {
+        ears = `<circle cx="17" cy="18" r="7" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2"/>
+                <circle cx="43" cy="18" r="7" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2"/>`;
+      } else if (style.ear === 'bunny') {
+        ears = `<ellipse cx="21" cy="12" rx="5.5" ry="11" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2"/>
+                <ellipse cx="39" cy="12" rx="5.5" ry="11" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2"/>`;
+      } else {
+        ears = `<path d="M15 24L19 10L29 19Z" fill="${style.hair}" stroke="#5c3d2e" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M45 24L41 10L31 19Z" fill="${style.hair}" stroke="#5c3d2e" stroke-width="2.2" stroke-linejoin="round"/>`;
+      }
+
+      let face = '';
+      let extra = '';
+      if (pose === 'happy') {
+        face = `
+          <path d="M21 30Q24 26 27 30" stroke="#5c3d2e" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+          <path d="M33 30Q36 26 39 30" stroke="#5c3d2e" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+          <ellipse cx="19" cy="33.5" rx="3.4" ry="1.8" fill="#ff8fa3" opacity="0.9"/>
+          <ellipse cx="41" cy="33.5" rx="3.4" ry="1.8" fill="#ff8fa3" opacity="0.9"/>
+          <path d="M25 34.5Q30 41 35 34.5Z" fill="#ff6b6b" stroke="#5c3d2e" stroke-width="1.6" stroke-linejoin="round"/>
+        `;
+        extra = `<text x="45" y="13" font-size="11">💖</text>`;
+      } else if (pose === 'angry') {
+        face = `
+          <path d="M20 24L27 27" stroke="#5c3d2e" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M40 24L33 27" stroke="#5c3d2e" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="24" cy="30" r="2.2" fill="#5c3d2e"/>
+          <circle cx="36" cy="30" r="2.2" fill="#5c3d2e"/>
+          <ellipse cx="19.5" cy="34" rx="2.8" ry="1.4" fill="#ef4444" opacity="0.55"/>
+          <ellipse cx="40.5" cy="34" rx="2.8" ry="1.4" fill="#ef4444" opacity="0.55"/>
+          <path d="M26 38Q30 34 34 38" stroke="#5c3d2e" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        `;
+        extra = `<text x="43" y="13" font-size="11">💢</text>`;
+      } else {
+        face = `
+          <circle cx="24" cy="29" r="2.4" fill="#5c3d2e"/>
+          <circle cx="36" cy="29" r="2.4" fill="#5c3d2e"/>
+          <ellipse cx="19.5" cy="33" rx="3" ry="1.6" fill="${style.cheek}" opacity="0.75"/>
+          <ellipse cx="40.5" cy="33" rx="3" ry="1.6" fill="${style.cheek}" opacity="0.75"/>
+          <path d="M26 34.5Q30 37.5 34 34.5" stroke="#5c3d2e" stroke-width="2" stroke-linecap="round" fill="none"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 60 54" class="w-14 h-12 shrink-0 drop-shadow-sm">
+          <!-- Shoulders -->
+          <path d="M12 54C12 44 20 40 30 40C40 40 48 44 48 54Z" fill="${style.bg}" stroke="#5c3d2e" stroke-width="2.2"/>
+          ${ears}
+          <!-- Head -->
+          <circle cx="30" cy="30" r="16" fill="${style.skin}" stroke="#5c3d2e" stroke-width="2.2"/>
+          ${face}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    /* ================================================================
+       GAME STATE
+       ================================================================ */
+    const ROUND_SECONDS = 60;
+    const TOPPINGS = ['strawberry', 'banana', 'chocolate'];
+    const SAUCES = ['choco', 'berry'];
+    const DRINKS = ['lemonade', 'cola'];
+
+    let gameActive = false;
+    let timeLeft = ROUND_SECONDS;
+    let timerInterval = null;
+    let score = 0;
+    let ordersServed = 0;
+    let combo = 0;
+    let maxCombo = 1;
+    let foxGauge = 0; // 0..100
+    let foxAssistActive = false;
+    let foxAssistTimer = 0;
+    let foxAssistLoop = null;
+    let foxCountdownInterval = null;
+
+    // Stove / current crepe state
+    let crepe = createEmptyCrepe();
+    // Drink preparation state: single cup machine
+    const DRINK_PREP_MS = 1800;
+    let drinkCup = {
+      type: null,       // null | 'cola' | 'lemonade'
+      state: 'idle',    // 'idle' | 'preparing' | 'ready'
+      progress: 0       // 0..100
+    };
+
+    // Currently selected finished item to serve: null | 'crepe' | 'drink'
+    let selectedItem = null;
+
+    // Pending spawn timers per slot
+    let spawnTimers = [null, null, null];
+
+    function createEmptyCrepe() {
+      return {
+        batter: false,
+        whip: false,
+        toppings: [], // sorted strings, max 2
+        sauce: null,  // 'choco' | 'berry' | null
+        folded: false
+      };
+    }
+
+    // 3 Customer slots
+    let customers = [null, null, null];
+    let customerIdCounter = 1;
+
+    function generateOrder() {
+      // ~35% chance of a drink order, ~65% crepe order
+      if (Math.random() < 0.35) {
+        const drink = DRINKS[Math.floor(Math.random() * DRINKS.length)];
+        return { type: 'drink', drink };
+      }
+      const numTops = Math.random() < 0.45 ? 1 : 2;
+      const pool = [...TOPPINGS];
+      const chosenTops = [];
+      for (let i = 0; i < numTops; i++) {
+        const pickIdx = Math.floor(Math.random() * pool.length);
+        chosenTops.push(pool[pickIdx]);
+      }
+      chosenTops.sort();
+      const sauce = Math.random() < 0.7 ? SAUCES[Math.floor(Math.random() * SAUCES.length)] : null;
+      return { type: 'crepe', toppings: chosenTops, sauce };
+    }
+
+    function crepeMatchesOrder(c, order) {
+      if (!order || order.type !== 'crepe') return false;
+      if (!c.batter || !c.whip) return false;
+      if (c.sauce !== order.sauce) return false;
+      return sameSortedArray(c.toppings, order.toppings);
+    }
+
+    function setSelectedItem(item) {
+      selectedItem = item;
+      renderStove();
+      renderDrinks();
+      updateCustomerHighlights();
+    }
+
+    function completeOrder(slotIdx, fromFox = false) {
+      const cust = customers[slotIdx];
+      if (!cust || cust.leaving) return;
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      ordersServed++;
+      const basePts = cust.order.type === 'drink' ? 60 : 120;
+      const bonus = Math.min(combo, 5) * 15;
+      const pts = basePts + bonus + (fromFox ? 25 : 0);
+      score += pts;
+
+      if (!foxAssistActive) {
+        foxGauge = Math.min(100, foxGauge + (cust.order.type === 'drink' ? 18 : 26));
+      }
+
+      if (!fromFox) sfx.serve();
+      showFloatingText(`+${pts}${combo > 1 ? ` x${combo}` : ''}`, slotIdx, fromFox ? '#ff7b29' : '#16a34a');
+      renderHUD();
+      customerLeave(slotIdx, 'happy');
+    }
+
+    function renderHUD() {
+      document.getElementById('score-text').textContent = score;
+      const t = Math.max(0, Math.ceil(timeLeft));
+      document.getElementById('timer-text').textContent = t;
+      const tPct = Math.max(0, Math.min(100, (timeLeft / ROUND_SECONDS) * 100));
+      const tBar = document.getElementById('timer-bar');
+      tBar.style.width = `${tPct}%`;
+      if (tPct > 40) {
+        tBar.className = 'h-full bg-gradient-to-r from-[#4ade80] to-[#facc15] transition-all duration-150 rounded-full';
+      } else {
+        tBar.className = 'h-full bg-gradient-to-r from-[#fb923c] to-[#ef4444] transition-all duration-150 rounded-full';
+      }
+
+      const comboBadge = document.getElementById('combo-badge');
+      if (combo >= 2) {
+        comboBadge.textContent = `x${combo}`;
+        comboBadge.classList.remove('hidden');
+        comboBadge.classList.add('flex');
+      } else {
+        comboBadge.classList.add('hidden');
+        comboBadge.classList.remove('flex');
+      }
+
+      // Fox Gauge ring circumference = 2 * pi * 27 ≈ 169.65
+      const ring = document.getElementById('fox-gauge-ring');
+      const circumference = 169.65;
+      ring.style.strokeDashoffset = `${circumference * (1 - foxGauge / 100)}`;
+
+      const foxBtn = document.getElementById('fox-assist-btn');
+      const readyTag = document.getElementById('fox-ready-tag');
+      if (foxGauge >= 100 && !foxAssistActive) {
+        foxBtn.classList.add('fox-ready');
+        readyTag.classList.remove('hidden');
+      } else {
+        foxBtn.classList.remove('fox-ready');
+        readyTag.classList.add('hidden');
+      }
+    }
+
+    function spawnCustomer(slotIndex, immediate = false) {
+      if (spawnTimers[slotIndex]) {
+        clearTimeout(spawnTimers[slotIndex]);
+        spawnTimers[slotIndex] = null;
+      }
+
+      const doSpawn = () => {
+        if (!gameActive) return;
+        const style = CUSTOMER_STYLES[Math.floor(Math.random() * CUSTOMER_STYLES.length)];
+        const order = generateOrder();
+        // Generous casual patience: ~26s for drink, ~34-38s for crepe
+        const maxPatience = order.type === 'drink' ? 26 : 34 + Math.random() * 4;
+        customers[slotIndex] = {
+          id: customerIdCounter++,
+          style,
+          order,
+          patience: 100,
+          maxPatience,
+          pose: 'waiting',
+          leaving: false,
+          animClass: 'cust-fade-in'
+        };
+        renderCustomerSlot(slotIndex);
+      };
+
+      if (immediate) {
+        doSpawn();
+      } else {
+        customers[slotIndex] = null;
+        renderCustomerSlot(slotIndex);
+        const delayMs = 1200 + Math.random() * 1000;
+        spawnTimers[slotIndex] = setTimeout(doSpawn, delayMs);
+      }
+    }
+
+    function customerLeave(slotIdx, pose) {
+      const cust = customers[slotIdx];
+      if (!cust || cust.leaving) return;
+      cust.pose = pose;
+      cust.leaving = true;
+      cust.animClass = '';
+      renderCustomerSlot(slotIdx);
+
+      // Hold the smiling or angry pose briefly, then fade out
+      setTimeout(() => {
+        const current = customers[slotIdx];
+        if (!current || current.id !== cust.id) return;
+        const slotEl = document.getElementById(`cust-slot-${slotIdx}`);
+        const btn = slotEl ? slotEl.querySelector('.customer-btn') : null;
+        if (btn) btn.classList.add('cust-fade-out');
+        setTimeout(() => {
+          if (customers[slotIdx] && customers[slotIdx].id === cust.id) {
+            spawnCustomer(slotIdx, false);
+          }
+        }, 480);
+      }, 650);
+    }
+
+    function renderDrinks() {
+      const cupBtn = document.getElementById('single-cup-btn');
+      const prog = document.getElementById('cup-progress');
+      const readyTag = document.getElementById('cup-ready-tag');
+      const iconEl = document.getElementById('cup-icon');
+      const labelEl = document.getElementById('cup-label');
+      const streamEl = document.getElementById('drink-stream');
+      if (!cupBtn || !prog || !readyTag || !iconEl || !labelEl || !streamEl) return;
+
+      const isCola = drinkCup.type === 'cola';
+      const fillColor = isCola ? 'rgba(92, 61, 46, 0.35)' : 'rgba(245, 158, 11, 0.38)';
+      const streamColor = isCola ? '#5c3d2e' : '#facc15';
+
+      if (drinkCup.state === 'preparing' && drinkCup.type) {
+        prog.style.height = `${drinkCup.progress}%`;
+        prog.style.background = fillColor;
+        streamEl.style.background = streamColor;
+        streamEl.classList.remove('hidden');
+        readyTag.classList.add('hidden');
+        iconEl.innerHTML = isCola ? ICONS.cola : ICONS.lemonade;
+        iconEl.classList.remove('opacity-35');
+        labelEl.textContent = 'Pouring...';
+        cupBtn.classList.remove('drink-ready', 'selected-item');
+      } else if (drinkCup.state === 'ready' && drinkCup.type) {
+        prog.style.height = '100%';
+        prog.style.background = fillColor;
+        streamEl.classList.add('hidden');
+        readyTag.classList.remove('hidden');
+        iconEl.innerHTML = isCola ? ICONS.cola : ICONS.lemonade;
+        iconEl.classList.remove('opacity-35');
+        labelEl.textContent = isCola ? 'Cola' : 'Lemon';
+        cupBtn.classList.add('drink-ready');
+        cupBtn.classList.toggle('selected-item', selectedItem === 'drink');
+      } else {
+        prog.style.height = '0%';
+        streamEl.classList.add('hidden');
+        readyTag.classList.add('hidden');
+        iconEl.innerHTML = `<svg viewBox="0 0 36 36" class="w-full h-full"><path d="M11 10L13 31H23L25 10Z" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-linejoin="round"/><path d="M10 10H26" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/></svg>`;
+        iconEl.classList.add('opacity-35');
+        labelEl.textContent = 'Empty';
+        cupBtn.classList.remove('drink-ready', 'selected-item');
+      }
+    }
+
+    function renderCustomers() {
+      const row = document.getElementById('customers-row');
+      row.innerHTML = '';
+      for (let idx = 0; idx < 3; idx++) {
+        const slot = document.createElement('div');
+        slot.id = `cust-slot-${idx}`;
+        slot.className = 'flex flex-col items-center justify-end h-full min-w-0';
+        row.appendChild(slot);
+        renderCustomerSlot(idx);
+      }
+    }
+
+    function isSelectedMatchForOrder(order) {
+      if (!selectedItem) return false;
+      if (selectedItem === 'crepe') {
+        return crepe.folded && crepeMatchesOrder(crepe, order);
+      }
+      if (selectedItem === 'drink' && order.type === 'drink') {
+        return drinkCup.state === 'ready' && drinkCup.type === order.drink;
+      }
+      return false;
+    }
+
+    function updateCustomerHighlights() {
+      for (let idx = 0; idx < 3; idx++) {
+        const cust = customers[idx];
+        const slotEl = document.getElementById(`cust-slot-${idx}`);
+        if (!slotEl || !cust || cust.leaving) continue;
+        const bubble = slotEl.querySelector('.order-bubble');
+        const tail = slotEl.querySelector('.order-tail');
+        if (!bubble || !tail) continue;
+        const isMatch = isSelectedMatchForOrder(cust.order);
+        bubble.classList.toggle('border-[#22c55e]', isMatch);
+        bubble.classList.toggle('match-glow', isMatch);
+        bubble.classList.toggle('border-[#d4a373]', !isMatch);
+        tail.classList.toggle('border-[#22c55e]', isMatch);
+        tail.classList.toggle('border-[#d4a373]', !isMatch);
+      }
+    }
+
+    function renderCustomerSlot(idx) {
+      const slot = document.getElementById(`cust-slot-${idx}`);
+      if (!slot) return;
+      const cust = customers[idx];
+
+      if (!cust) {
+        slot.innerHTML = '';
+        return;
+      }
+
+      const isMatch = !cust.leaving && isSelectedMatchForOrder(cust.order);
+      const order = cust.order;
+
+      let bubbleContent = '';
+      if (order.type === 'drink') {
+        const dIcon = order.drink === 'lemonade' ? ICONS.lemonade : ICONS.cola;
+        const dLabel = order.drink === 'lemonade' ? 'Lemon' : 'Cola';
+        bubbleContent = `
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10">${dIcon}</div>
+            <span class="text-[9px] font-bold text-[#5c3d2e] leading-none">${dLabel}</span>
+          </div>
+        `;
+      } else {
+        const topIcons = order.toppings.map(t => `<div class="w-6 h-6">${ICONS[t]}</div>`).join('');
+        const sauceBadge = order.sauce
+          ? `<div class="w-4 h-4 rounded-full border border-white shadow-sm ${order.sauce === 'choco' ? 'bg-[#6f4e37]' : 'bg-[#ff4d6d]'}" title="${order.sauce} sauce"></div>`
+          : '';
+        bubbleContent = `
+          <div class="flex flex-col items-center gap-0.5">
+            <div class="flex items-center justify-center gap-0.5">
+              <div class="w-5 h-5">${ICONS.whip}</div>
+              ${sauceBadge}
+            </div>
+            <div class="flex items-center justify-center gap-0.5">${topIcons}</div>
+          </div>
+        `;
+      }
+
+      const pColor = cust.patience > 45 ? '#4ade80' : cust.patience > 22 ? '#facc15' : '#ef4444';
+      const animClass = cust.animClass || '';
+      cust.animClass = '';
+
+      slot.innerHTML = `
+        <button data-slot="${idx}" class="customer-btn w-full flex flex-col items-center ${animClass} active:scale-95 transition">
+          <!-- Speech Bubble -->
+          <div class="order-bubble relative w-full max-w-[106px] min-h-[60px] bg-white border-2 ${isMatch ? 'border-[#22c55e] match-glow' : 'border-[#d4a373]'} rounded-2xl p-1 flex flex-col items-center justify-center shadow-md mb-1.5">
+            ${bubbleContent}
+            <!-- Patience Bar -->
+            <div class="w-[85%] h-1.5 bg-[#f3e1d3] rounded-full overflow-hidden mt-1">
+              <div class="patience-fill h-full rounded-full transition-all duration-200" style="width:${Math.max(0, cust.patience)}%; background:${pColor};"></div>
+            </div>
+            <!-- Bubble Tail -->
+            <div class="order-tail w-2.5 h-2.5 bg-white border-r-2 border-b-2 ${isMatch ? 'border-[#22c55e]' : 'border-[#d4a373]'} rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+          </div>
+          <!-- Cute Avatar -->
+          ${getCustomerAvatarSVG(cust.style, cust.pose)}
+        </button>
+      `;
+
+      const btn = slot.querySelector('.customer-btn');
+      btn.addEventListener('click', () => handleCustomerTap(idx));
+    }
+
+    function renderStove() {
+      const view = document.getElementById('stove-crepe-view');
+      const hint = document.getElementById('stove-hint');
+      const chips = document.getElementById('crepe-chips');
+      const stoveBtn = document.getElementById('stove-btn');
+
+      const topCountEl = document.getElementById('top-count');
+      const sauceCountEl = document.getElementById('sauce-count');
+      if (topCountEl) topCountEl.textContent = crepe.toppings.length;
+      if (sauceCountEl) sauceCountEl.textContent = crepe.sauce ? 1 : 0;
+
+      if (crepe.folded && selectedItem === 'crepe') {
+        stoveBtn.classList.add('selected-item');
+      } else {
+        stoveBtn.classList.remove('selected-item');
+      }
+
+      // Hint Badge Text
+      if (!crepe.batter) {
+        hint.textContent = 'Tap for Batter!';
+        hint.className = 'hint-badge absolute bottom-0 left-1/2 bg-[#5c3d2e] text-[#fff8ee] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md z-20 whitespace-nowrap border border-white';
+      } else if (!crepe.whip) {
+        hint.textContent = 'Add Whip Cream ↑';
+        hint.className = 'hint-badge absolute bottom-0 left-1/2 bg-[#b08968] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md z-20 whitespace-nowrap border border-white';
+      } else if (!crepe.folded) {
+        hint.textContent = 'Tap to Fold!';
+        hint.className = 'hint-badge absolute bottom-0 left-1/2 bg-[#ff7b29] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md z-20 whitespace-nowrap border border-white';
+      } else {
+        hint.textContent = selectedItem === 'crepe' ? 'Tap Customer!' : 'Tap to Select!';
+        hint.className = 'hint-badge absolute bottom-0 left-1/2 bg-[#22c55e] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md z-20 whitespace-nowrap border border-white';
+      }
+
+      // Render SVG on stove
+      if (!crepe.batter) {
+        view.innerHTML = `<div class="text-[11px] font-bold text-white/35 tracking-wide">HOT STOVE</div>`;
+        if (chips) chips.innerHTML = '';
+        return;
+      }
+
+      if (crepe.folded) {
+        // Cute folded crepe cone!
+        const topSpots = crepe.toppings.map((t, i) => {
+          const x = i === 0 ? 34 : 58;
+          const color = t === 'strawberry' ? '#ff4d6d' : t === 'banana' ? '#ffd43b' : '#6f4e37';
+          return `<circle cx="${x}" cy="34" r="9" fill="${color}" stroke="#5c3d2e" stroke-width="2"/>`;
+        }).join('');
+        const sauceDrizzle = crepe.sauce
+          ? `<path d="M26 32 Q36 42 46 31 T66 36" fill="none" stroke="${crepe.sauce === 'choco' ? '#4a2b13' : '#ff2a5f'}" stroke-width="4" stroke-linecap="round"/>`
+          : '';
+        view.innerHTML = `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg">
+            <!-- Whip & Toppings popping out top -->
+            <ellipse cx="50" cy="34" rx="28" ry="18" fill="#ffffff" stroke="#d4a373" stroke-width="2.5"/>
+            ${topSpots}
+            ${sauceDrizzle}
+            <!-- Golden Crepe Cone -->
+            <path d="M18 36 L50 92 L82 36 Q50 50 18 36 Z" fill="#f3c98b" stroke="#b07d3b" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Cute Wrapper -->
+            <path d="M31 60 L50 92 L69 60 Q50 67 31 60 Z" fill="#ff8fa3" stroke="#e05780" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        `;
+      } else {
+        // Open flat crepe on stove
+        const whipLayer = crepe.whip
+          ? `<ellipse cx="50" cy="50" rx="30" ry="26" fill="#fffdf9" stroke="#e6d5c3" stroke-width="2.5"/>`
+          : '';
+        const topLayers = crepe.toppings.map((t, i) => {
+          const coords = i === 0 ? [[38, 42], [44, 58]] : [[60, 44], [57, 59]];
+          const color = t === 'strawberry' ? '#ff4d6d' : t === 'banana' ? '#ffd43b' : '#6f4e37';
+          return coords.map(([cx, cy]) =>
+            `<circle cx="${cx}" cy="${cy}" r="7.5" fill="${color}" stroke="#5c3d2e" stroke-width="1.8"/>`
+          ).join('');
+        }).join('');
+        const sauceLayer = crepe.sauce
+          ? `<path d="M30 46 Q42 36 52 50 T72 52" fill="none" stroke="${crepe.sauce === 'choco' ? '#4a2b13' : '#ff2a5f'}" stroke-width="4.5" stroke-linecap="round"/>`
+          : '';
+
+        view.innerHTML = `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="44" fill="#f4cf96" stroke="#c89550" stroke-width="3"/>
+            <circle cx="50" cy="50" r="39" fill="none" stroke="#e0b06e" stroke-width="1.5" stroke-dasharray="4 4"/>
+            ${whipLayer}
+            ${topLayers}
+            ${sauceLayer}
+          </svg>
+        `;
+      }
+
+      // Chips under stove
+      if (chips) {
+        const chipItems = [];
+        if (crepe.whip) chipItems.push(`<span class="px-1.5 py-0.5 bg-white border border-[#d4a373] rounded-full text-[9px] font-bold text-[#6c4f3d]">Whip</span>`);
+        crepe.toppings.forEach(t => {
+          const lbl = t === 'strawberry' ? '🍓' : t === 'banana' ? '🍌' : '🍫';
+          chipItems.push(`<span class="px-1 py-0.5 bg-white border border-[#d4a373] rounded-full text-[10px] leading-none">${lbl}</span>`);
+        });
+        if (crepe.sauce) {
+          chipItems.push(`<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white ${crepe.sauce === 'choco' ? 'bg-[#6f4e37]' : 'bg-[#ff4d6d]'}">${crepe.sauce === 'choco' ? 'Choco' : 'Berry'}</span>`);
+        }
+        chips.innerHTML = chipItems.join('');
+      }
+    }
+
+    function showFloatingText(text, slotIdx, color = '#16a34a') {
+      const layer = document.getElementById('floating-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'float-score absolute font-bold text-base drop-shadow-sm';
+      el.style.left = `${(slotIdx + 0.5) * 33.33}%`;
+      el.style.top = '42%';
+      el.style.color = color;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 880);
+    }
+
+    /* ================================================================
+       STATION & CUSTOMER EVENT HANDLERS
+       ================================================================ */
+    // Stove: Tap for Batter -> (add whip/toppings/sauce) -> Tap to Fold -> Tap to Select
+    document.getElementById('stove-btn').addEventListener('click', () => {
+      if (!gameActive) return;
+      if (!crepe.batter) {
+        crepe.batter = true;
+        sfx.batter();
+        renderStove();
+      } else if (!crepe.whip) {
+        sfx.error();
+      } else if (!crepe.folded) {
+        crepe.folded = true;
+        sfx.fold();
+        setSelectedItem('crepe');
+      } else {
+        setSelectedItem(selectedItem === 'crepe' ? null : 'crepe');
+      }
+    });
+
+    // Whip Cream
+    document.getElementById('whip-btn').addEventListener('click', () => {
+      if (!gameActive || !crepe.batter || crepe.folded) { sfx.error(); return; }
+      if (!crepe.whip) {
+        crepe.whip = true;
+        sfx.whip();
+        renderStove();
+      } else {
+        sfx.error();
+      }
+    });
+
+    // Toppings (max 2)
+    document.querySelectorAll('.topping-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!gameActive || !crepe.batter || !crepe.whip || crepe.folded) { sfx.error(); return; }
+        if (crepe.toppings.length >= 2) { sfx.error(); return; }
+        const t = btn.dataset.topping;
+        crepe.toppings.push(t);
+        crepe.toppings.sort();
+        sfx.topping();
+        renderStove();
+      });
+    });
+
+    // Sauces (max 1)
+    document.querySelectorAll('.sauce-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!gameActive || !crepe.batter || !crepe.whip || crepe.folded) { sfx.error(); return; }
+        if (crepe.sauce) { sfx.error(); return; }
+        crepe.sauce = btn.dataset.sauce;
+        sfx.sauce();
+        renderStove();
+      });
+    });
+
+    // Drink Machine option buttons (single shared cup)
+    document.querySelectorAll('.drink-opt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!gameActive) return;
+        const flavor = btn.dataset.drink;
+        if (drinkCup.state !== 'idle') {
+          sfx.error();
+          return;
+        }
+        drinkCup = { type: flavor, state: 'preparing', progress: 0 };
+        sfx.batter();
+        renderDrinks();
+      });
+    });
+
+    // Single Cup button: tap to select when ready
+    document.getElementById('single-cup-btn').addEventListener('click', () => {
+      if (!gameActive) return;
+      if (drinkCup.state === 'ready') {
+        sfx.whip();
+        setSelectedItem(selectedItem === 'drink' ? null : 'drink');
+      } else {
+        sfx.error();
+      }
+    });
+
+    // Trash Bin: discard selected drink/crepe, or current crepe on stove
+    document.getElementById('trash-btn').addEventListener('click', () => {
+      if (!gameActive) return;
+      if (selectedItem === 'drink' && drinkCup.state === 'ready') {
+        drinkCup = { type: null, state: 'idle', progress: 0 };
+        selectedItem = null;
+        sfx.trash();
+        renderDrinks();
+        updateCustomerHighlights();
+      } else if (crepe.batter) {
+        crepe = createEmptyCrepe();
+        if (selectedItem === 'crepe') selectedItem = null;
+        sfx.trash();
+        renderStove();
+        updateCustomerHighlights();
+      } else if (drinkCup.state === 'ready') {
+        drinkCup = { type: null, state: 'idle', progress: 0 };
+        sfx.trash();
+        renderDrinks();
+        updateCustomerHighlights();
+      } else {
+        sfx.error();
+      }
+    });
+
+    function handleCustomerTap(slotIdx) {
+      if (!gameActive) return;
+      const cust = customers[slotIdx];
+      if (!cust || cust.leaving) return;
+
+      if (selectedItem === 'crepe' && crepe.folded && crepeMatchesOrder(crepe, cust.order)) {
+        crepe = createEmptyCrepe();
+        selectedItem = null;
+        completeOrder(slotIdx);
+        renderStove();
+        updateCustomerHighlights();
+      } else if (
+        selectedItem === 'drink' &&
+        drinkCup.state === 'ready' &&
+        cust.order.type === 'drink' &&
+        cust.order.drink === drinkCup.type
+      ) {
+        drinkCup = { type: null, state: 'idle', progress: 0 };
+        selectedItem = null;
+        sfx.drink();
+        completeOrder(slotIdx);
+        renderDrinks();
+        updateCustomerHighlights();
+      } else {
+        sfx.error();
+        const slotEl = document.getElementById(`cust-slot-${slotIdx}`);
+        const btn = slotEl ? slotEl.querySelector('.customer-btn') : null;
+        if (btn) {
+          btn.classList.add('shake');
+          setTimeout(() => btn.classList.remove('shake'), 400);
+        }
+      }
+    }
+
+    // Fox Auto-Assist activation
+    document.getElementById('fox-assist-btn').addEventListener('click', () => {
+      if (!gameActive || foxGauge < 100 || foxAssistActive) return;
+      foxAssistActive = true;
+      foxGauge = 0;
+      foxAssistTimer = 7;
+      sfx.foxStart();
+
+      document.getElementById('fox-banner').classList.remove('hidden');
+      document.getElementById('fox-banner').classList.add('flex');
+      document.getElementById('fox-popup').classList.remove('hidden');
+      document.getElementById('fox-popup').classList.add('flex');
+      document.getElementById('fox-assist-timer').textContent = foxAssistTimer;
+      renderHUD();
+
+      // Auto-complete orders every 1.15s
+      foxAssistLoop = setInterval(() => {
+        if (!gameActive) return;
+        const activeIndices = customers.map((c, i) => (c && !c.leaving ? i : -1)).filter(i => i !== -1);
+        if (activeIndices.length > 0) {
+          const target = activeIndices[Math.floor(Math.random() * activeIndices.length)];
+          completeOrder(target, true);
+        }
+      }, 1150);
+
+      foxCountdownInterval = setInterval(() => {
+        foxAssistTimer--;
+        document.getElementById('fox-assist-timer').textContent = Math.max(0, foxAssistTimer);
+        if (foxAssistTimer <= 0) {
+          stopFoxAssist();
+        }
+      }, 1000);
+    });
+
+    function stopFoxAssist() {
+      foxAssistActive = false;
+      clearInterval(foxAssistLoop);
+      clearInterval(foxCountdownInterval);
+      document.getElementById('fox-banner').classList.add('hidden');
+      document.getElementById('fox-banner').classList.remove('flex');
+      document.getElementById('fox-popup').classList.add('hidden');
+      document.getElementById('fox-popup').classList.remove('flex');
+      renderHUD();
+    }
+
+    /* ================================================================
+       GAME LOOP & LIFECYCLE
+       ================================================================ */
+    function startGame() {
+      ensureAudio();
+      gameActive = true;
+      timeLeft = ROUND_SECONDS;
+      score = 0;
+      ordersServed = 0;
+      combo = 0;
+      maxCombo = 1;
+      foxGauge = 0;
+      crepe = createEmptyCrepe();
+      drinkCup = { type: null, state: 'idle', progress: 0 };
+      selectedItem = null;
+      spawnTimers.forEach(t => clearTimeout(t));
+      spawnTimers = [null, null, null];
+      stopFoxAssist();
+
+      renderHUD();
+      renderCustomers();
+      renderStove();
+      renderDrinks();
+
+      for (let i = 0; i < 3; i++) spawnCustomer(i, true);
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.add('hidden');
+      document.getElementById('save-score-btn').disabled = false;
+      document.getElementById('save-score-btn').textContent = 'Save Score';
+      document.getElementById('save-feedback').textContent = '';
+
+      clearInterval(timerInterval);
+      const tickMs = 150;
+      timerInterval = setInterval(() => {
+        if (!gameActive) return;
+        timeLeft -= tickMs / 1000;
+
+        // Tick single drink cup preparation progress
+        if (drinkCup.state === 'preparing') {
+          drinkCup.progress += (tickMs / DRINK_PREP_MS) * 100;
+          if (drinkCup.progress >= 100) {
+            drinkCup.progress = 100;
+            drinkCup.state = 'ready';
+            sfx.drink();
+          }
+          renderDrinks();
+        }
+
+        // Tick customer patience (only on waiting customers)
+        customers.forEach((c, idx) => {
+          if (!c || c.leaving) return;
+          c.patience -= (100 / c.maxPatience) * (tickMs / 1000);
+          if (c.patience <= 0) {
+            c.patience = 0;
+            combo = 0;
+            showFloatingText('Hmph!', idx, '#ef4444');
+            sfx.error();
+            customerLeave(idx, 'angry');
+          } else {
+            const slotEl = document.getElementById(`cust-slot-${idx}`);
+            const bar = slotEl ? slotEl.querySelector('.patience-fill') : null;
+            if (bar) {
+              bar.style.width = `${Math.max(0, c.patience)}%`;
+              bar.style.background = c.patience > 45 ? '#4ade80' : c.patience > 22 ? '#facc15' : '#ef4444';
+            }
+          }
+        });
+
+        renderHUD();
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, tickMs);
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearInterval(timerInterval);
+      spawnTimers.forEach(t => clearTimeout(t));
+      spawnTimers = [null, null, null];
+      stopFoxAssist();
+      sfx.gameOver();
+
+      document.getElementById('go-score').textContent = score;
+      document.getElementById('go-orders').textContent = ordersServed;
+      document.getElementById('go-combo').textContent = `x${maxCombo}`;
+      document.getElementById('gameover-screen').classList.remove('hidden');
+      renderLeaderboard();
+    }
+
+    // Buttons wiring
+    document.getElementById('play-btn').addEventListener('click', startGame);
+    document.getElementById('replay-btn').addEventListener('click', startGame);
+
+    document.getElementById('open-lb-btn').addEventListener('click', () => {
+      renderLeaderboard();
+      document.getElementById('lb-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-lb-btn').addEventListener('click', () => {
+      document.getElementById('lb-modal').classList.add('hidden');
+    });
+
+    document.getElementById('save-score-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-score-btn');
+      const input = document.getElementById('nickname-input');
+      const fb = document.getElementById('save-feedback');
+      btn.disabled = true;
+      btn.textContent = 'Saved!';
+      const ok = await saveScoreToLeaderboard(input.value, score, ordersServed);
+      fb.textContent = ok ? 'Score added to the leaderboard!' : 'Saved locally!';
+    });
+
+    // Initial render
+    renderHUD();
+    renderStove();
+    renderDrinks();
+  </script>
+</body>
+</html>
