@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J Fox Crepes</title>
+  <title>J-Fox Crepes</title>
   <meta name="description" content="Make crepes, pour drinks and serve every customer before time runs out!" />
   <!-- Link preview in chat apps. The image address must be the full https:// one. -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cocosheepy7.github.io/j-fox-crepes/" />
-  <meta property="og:title" content="J Fox Crepes" />
+  <meta property="og:title" content="J-Fox Crepes" />
   <meta property="og:description" content="Make crepes, pour drinks and serve every customer before time runs out!" />
   <meta property="og:image" content="https://cocosheepy7.github.io/j-fox-crepes/images/link_preview.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -20,7 +20,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Roboto+Mono:wght@400;500;700&family=Cutive&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -78,6 +78,10 @@
     #hud { position: relative; z-index: 25; flex-shrink: 0; height: var(--hud-h); background: #fc6a79; }
     .hud-frame { position: absolute; }
     .hud-frame > img { display: block; width: 100%; height: 100%; }
+    /* The bar sits over the frame; multiply keeps the pencil line on top of it */
+    .timer-track { position: absolute; left: 20.3%; right: 2.3%; top: 29%; height: 41%; overflow: hidden; border-radius: 0 4.5% 4.5% 0 / 0 46% 46% 0; mix-blend-mode: multiply; }
+    #timer-bar { width: 100%; height: 100%; transition: width 0.15s linear; }
+    #score-text { position: absolute; left: 36%; right: 5%; top: 15%; bottom: 19%; display: flex; align-items: center; justify-content: center; color: #00424f; font-weight: 700; font-size: calc(var(--hud-h) * 0.165); line-height: 1; font-variant-numeric: tabular-nums; }
     .awning { position: absolute; left: 0; right: 0; top: calc(100% - 1px); width: 100%; height: 3.1cqw; pointer-events: none; }
     #customer-area { background: #f9f3de; }
 
@@ -143,7 +147,7 @@
     .order-bubble .patience-fill { width: 100%; border-radius: 99px; transition: height 0.2s; }
     .order-bubble .order-art { position: absolute; left: 20.71%; right: 13.1%; top: 13.6%; height: 61.79%; display: flex; align-items: center; justify-content: center; }
     .order-bubble .order-art > img { height: 100%; }
-    .customer-art { flex: 0 1 auto; min-height: 0; width: 100%; height: 24cqw; object-fit: contain; object-position: center bottom; margin-bottom: 0; }
+    .customer-art { flex: 0 1 auto; min-height: 0; width: 100%; height: 24cqw; object-fit: contain; object-position: center bottom; margin-bottom: -0.8cqw; }
 
     /* Crepe cone: layers share one 340 x 360 canvas */
     .cone { position: relative; height: 100%; aspect-ratio: 340 / 360; }
@@ -171,8 +175,39 @@
       0%, 100% { transform: translateY(0) rotate(-3deg); }
       50% { transform: translateY(-10px) rotate(3deg); }
     }
-    .fox-assist-active {
-      animation: foxBounce 0.45s infinite ease-in-out;
+    /* Covers the whole screen, but taps still go through to the game */
+    #fox-popup {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(28, 22, 48, 0.3);
+      pointer-events: none;
+      animation: dimIn 0.18s ease-out;
+    }
+    @keyframes dimIn { from { opacity: 0; } }
+    #fox-popup.hidden, #rush-glow.hidden { display: none; }
+    .fox-cooking { display: block; width: min(68cqw, 46cqh); height: auto; animation: foxCook 0.4s infinite ease-in-out; }
+    @keyframes foxCook {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-3%) rotate(4deg); }
+    }
+    /* Only opacity animates, which stays smooth on phones */
+    #rush-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1cqw #ff6fae, inset 0 0 5cqw 1.6cqw #ff6fae, inset 0 0 12cqw 0 rgba(255, 111, 174, 0.7);
+      pointer-events: none;
+      animation: rushPulse 0.75s infinite ease-in-out;
+    }
+    @keyframes rushPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
     }
 
     /* Floating score text */
@@ -260,11 +295,14 @@
       100% { transform: scale(1.12); opacity: 0; }
     }
 
+    /* American Typewriter ships with iPhones, iPads and Macs. Cutive is the lookalike elsewhere. */
+    :root { --type: 'American Typewriter', 'Cutive', 'Rockwell', serif; }
+
     /* Buttons whose whole look, lettering included, is one image */
     .img-btn { display: block; padding: 0; border: 0; background: none; transition: transform 0.08s ease, filter 0.08s ease; }
     .img-btn img { display: block; width: 100%; height: auto; }
     .img-btn:active:not(:disabled) { transform: scale(0.97); filter: brightness(0.95); }
-    .img-btn:focus-visible { outline: 3px solid #ac0d55; outline-offset: 3px; border-radius: 16px; }
+    .img-btn:focus-visible { outline: 3px solid #004254; outline-offset: 3px; border-radius: 16px; }
 
     /* ---------- Landing page ----------
        --u is 1% of the screen width, or less on short screens, so everything fits */
@@ -275,31 +313,33 @@
       z-index: 50;
       display: flex;
       flex-direction: column;
+      align-items: center;
       overflow: hidden;
-      background: #f9f3de;
     }
+    /* Gingham from plaid.png, redrawn as vector so the fine stripes stay sharp */
+    #start-screen, #gameover-screen { background: #ffebf2 url(images/plaid.svg) 0 0 / 10.18cqw; }
     #start-screen.hidden { display: none; }
-    .landing-top { position: relative; flex: none; padding: calc(var(--u) * 8.8) 0 calc(var(--u) * 7.3); background: #fc6a79; }
-    .landing-sign { height: calc(var(--u) * 25); border: calc(var(--u) * 2.1) solid #ffd5fb; background: #eff38e; }
-    .landing-sign img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .landing-main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
     /* Spare height is shared above, between and below in the mockup's proportions */
-    .landing-main::before { content: ''; flex: 1; }
-    .landing-main::after { content: ''; flex: 3.6; }
-    .landing-gap { flex: 2.5; }
-    .landing-art { position: relative; flex: none; width: calc(var(--u) * 100); height: calc(var(--u) * 76); }
-    .landing-fox { position: absolute; left: 18%; top: 0; width: 73.6%; }
-    /* Menu cards run off the left edge */
-    #landing-menu .card { position: absolute; left: -7.7%; width: 21.4%; aspect-ratio: 1; border: calc(var(--u) * 0.6) solid #ac0d55; background: #f9eec4; }
-    #landing-menu .cone { position: absolute; left: 50%; top: 5%; height: 91%; transform: translateX(-50%); }
-    #play-btn { flex: none; width: calc(var(--u) * 77.6); }
+    .gap-top { flex: 35; } .gap-mid { flex: 19; } .gap-low { flex: 28; }
+    .landing-logo { flex: none; width: calc(var(--u) * 83.7); height: auto; }
+    #play-btn { flex: none; width: calc(var(--u) * 65.4); }
+    .credits {
+      flex: none;
+      align-self: stretch;
+      padding: 0 calc(var(--u) * 6.9) calc(var(--u) * 7.4);
+      color: #186fa7;
+      font-family: var(--type);
+      font-weight: 600;
+      font-size: max(11px, calc(var(--u) * 3.35));
+      line-height: 1.22;
+    }
 
     /* ---------- Score receipt ----------
        --u is 1% of the screen width, or less on short phones, so the whole receipt always fits */
     #gameover-screen {
-      --u: min(1cqw, 0.571cqh);
+      --u: min(1cqw, 0.55cqh);
       /* Tall phones: share the spare height between the lines */
-      --air: clamp(0px, (100cqh - var(--u) * 175) / 16, var(--u) * 1.1);
+      --air: clamp(0px, (100cqh - var(--u) * 181) / 44, var(--u) * 0.5);
       --ink: #2b2b2b;
       --paper: #fffefb;
       position: absolute;
@@ -309,21 +349,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: calc(var(--u) * 9);
+      gap: calc(var(--u) * 9.5);
       overflow: hidden;
-      background: repeating-linear-gradient(90deg, #f1ebd8 0 6.25cqw, #f0e4d3 0 12.5cqw);
     }
     #gameover-screen.hidden { display: none; }
     .receipt {
       position: relative;
-      width: calc(var(--u) * 86);
-      padding: calc(var(--u) * 4) calc(var(--u) * 6) calc(var(--u) * 6.5);
+      width: calc(var(--u) * 90.7);
+      padding: calc(var(--u) * 5 + var(--air) * 4) calc(var(--u) * 8.6) calc(var(--u) * 3.6 + var(--air) * 28);
       background: var(--paper);
       color: var(--ink);
       font-family: 'Roboto Mono', 'Mali', monospace;
       font-size: calc(var(--u) * 3.35);
       line-height: 1.2;
-      filter: drop-shadow(0 calc(var(--u) * 0.7) calc(var(--u) * 0.9) rgba(120, 84, 50, 0.22));
+      filter: drop-shadow(0 calc(var(--u) * 0.7) calc(var(--u) * 0.9) rgba(150, 70, 90, 0.35));
       animation: receiptPrint 0.9s steps(14) both;
     }
     /* Torn zigzag edges */
@@ -337,29 +376,27 @@
     }
     .receipt::before { bottom: calc(100% - 2px); }
     .receipt::after { top: calc(100% - 2px); transform: scaleY(-1); }
-    .receipt-logo { display: block; width: calc(var(--u) * 20); height: calc(var(--u) * 20); margin: 0 auto calc(var(--u) * 1.6); }
+    .receipt-logo { display: block; width: calc(var(--u) * 45.3); height: auto; margin: 0 auto calc(var(--u) * 2.4); }
     .receipt-date { margin-top: calc(var(--u) * 0.6); text-align: center; color: #6d6a66; font-size: calc(var(--u) * 3); }
-    .receipt-line { display: flex; justify-content: space-between; align-items: baseline; font-size: calc(var(--u) * 4.8); }
-    .receipt-date + .receipt-line { margin-top: calc(var(--u) * 3 + var(--air)); }
-    .receipt-total { margin-top: calc(var(--u) * 0.6); font-weight: 700; }
-    .receipt-total span:last-child { font-size: calc(var(--u) * 7); line-height: 1; }
-    #save-score-box { display: flex; gap: calc(var(--u) * 2.6); height: calc(var(--u) * 8.7); margin-top: calc(var(--u) * 3 + var(--air)); }
+    .receipt-line { display: flex; justify-content: space-between; align-items: baseline; padding: 0 calc(var(--u) * 1.2); color: #0b4252; font-family: var(--type); font-weight: 600; font-size: calc(var(--u) * 5.1); line-height: 1.31; }
+    .receipt-date + .receipt-line { margin-top: calc(var(--u) * 4.6 + var(--air)); }
+    #save-score-box { display: flex; gap: calc(var(--u) * 2.3); height: calc(var(--u) * 10.7); margin-top: calc(var(--u) * 2.4 + var(--air)); }
     #nickname-input {
       flex: 1;
       min-width: 0;
       padding: 0 calc(var(--u) * 2.6);
-      border: max(1.5px, calc(var(--u) * 0.5)) solid #cac5bd;
-      border-radius: calc(var(--u) * 2.7);
+      border: max(1.5px, calc(var(--u) * 0.72)) solid #cac5bd;
+      border-radius: calc(var(--u) * 2.9);
       background: #fff;
       color: var(--ink);
       font-size: max(16px, calc(var(--u) * 4)); /* under 16px, iPhones zoom the page in */
       outline: none;
     }
     #nickname-input::placeholder { color: #a8a39b; opacity: 1; }
-    #nickname-input:focus { border-color: #f7577b; }
-    #save-score-btn { flex: none; width: calc(var(--u) * 18); }
+    #nickname-input:focus { border-color: #186fa7; }
+    #save-score-btn { flex: none; width: calc(var(--u) * 23.2); }
     #save-score-btn:disabled { opacity: 0.45; }
-    #save-feedback { height: calc(var(--u) * 6 + var(--air)); padding-top: calc(var(--u) * 1.1); font-size: calc(var(--u) * 2.9); color: #6d6a66; }
+    #save-feedback { height: calc(var(--u) * 10.4 + var(--air) * 2); padding-top: calc(var(--u) * 1.3); white-space: pre-line; font-size: calc(var(--u) * 2.9); color: #6d6a66; }
     .receipt-rule { display: flex; align-items: center; gap: calc(var(--u) * 2.4); font-weight: 700; margin-bottom: calc(var(--u) * 1); }
     .receipt-rule::before, .receipt-rule::after { content: ''; flex: 1; border-top: 2px dashed #c9c5be; }
     #lb-list-go li { display: flex; justify-content: space-between; gap: calc(var(--u) * 2); height: calc(var(--u) * 4.75 + var(--air)); align-items: center; }
@@ -370,7 +407,7 @@
     #lb-list-go .you { color: #c93445; font-weight: 700; }
     .receipt-thanks { margin-top: calc(var(--u) * 2.4 + var(--air)); text-align: center; }
     #replay-btn {
-      width: calc(var(--u) * 74.7);
+      width: calc(var(--u) * 65.4);
       animation: replayIn 0.25s 0.9s both; /* appears after printing, so a last frantic tap can't hit it */
     }
     @keyframes receiptPrint { from { transform: translateY(-115%); } to { transform: none; } }
@@ -422,7 +459,7 @@
       .receipt { animation: none; }
       .count-text { animation: none; }
       .needs-whip { animation: none; }
-      .drink-ready, .hint-badge, .fox-ready, .fox-assist-active, .sparkle-el { animation: none; }
+      .drink-ready, .hint-badge, .fox-ready, .fox-cooking, #rush-glow, .sparkle-el { animation: none; }
     }
   </style>
 </head>
@@ -430,44 +467,37 @@
   <div id="game-shell">
     <!-- ================= TOP BAR ================= -->
     <header id="hud">
-      <div class="hud-frame" style="left:4.5%;top:25%;width:62.7%;height:34.5%">
-        <img src="images/hud_timer.png" alt="" draggable="false" class="" />
-        <div class="absolute" style="left:18.2%;top:33%;width:77.5%;height:37%"><div id="timer-bar" style="width:100%;height:100%;transition:width .15s linear"></div></div>
+      <div class="hud-frame" style="left:6.7%;top:28%;height:32.1%;aspect-ratio:1174/203">
+        <img src="images/hud_timer.png" alt="" draggable="false" />
+        <div class="timer-track"><div id="timer-bar"></div></div>
         <span id="timer-text" class="sr-only">60</span>
       </div>
-      <div class="hud-frame" style="left:4.5%;top:60%;width:24.7%;height:30.2%">
-        <img src="images/hud_score.png" alt="" draggable="false" class="" />
-        <span id="score-text" class="absolute flex items-center justify-center font-bold text-[#3a2c2a] tabular-nums" style="left:41%;right:6%;top:18%;bottom:16%;font-size:min(4.8cqw,2.7cqh);line-height:1">0</span>
+      <div class="hud-frame" style="left:6.7%;top:61.2%;height:31.8%;aspect-ratio:676/201">
+        <img src="images/hud_score.png" alt="" draggable="false" />
+        <span id="score-text">0</span>
       </div>
-      <button id="mute-btn" title="Toggle Sound" aria-label="Toggle sound" class="hud-frame" style="left:31%;top:61.5%;width:8%;height:27%"><img src="images/icon_sound_on.svg" alt="" draggable="false" class="" style="object-fit:contain" /></button>
-      <div id="combo-badge" class="hidden absolute items-center font-bold text-white" style="left:42%;top:61.5%;height:27%;font-size:5cqw">x2</div>
+      <button id="mute-btn" title="Toggle Sound" aria-label="Toggle sound" class="hud-frame" style="left:calc(6.7% + var(--hud-h) * 1.133);top:63.9%;height:27.1%;aspect-ratio:175/171"><img src="images/hud_sound_on.png" alt="" draggable="false" /></button>
+      <div id="combo-badge" class="hidden absolute items-center font-bold text-white" style="left:calc(6.7% + var(--hud-h) * 1.48);top:63.9%;height:27.1%;font-size:calc(var(--hud-h) * .17)">x2</div>
+
+      <img src="images/awning.png" alt="" draggable="false" class="awning" />
 
       <!-- Fox Assist gauge -->
-      <button id="fox-assist-btn" aria-label="Fox Assist Gauge" class="absolute rounded-full active:scale-95 transition" style="right:3.5%;top:11%;height:80%;aspect-ratio:1">
-        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 64 64" fill="none">
-          <defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence baseFrequency=".22" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter></defs>
-          <circle cx="32" cy="32" r="31.5" fill="#fefeee"/>
-          <g transform="rotate(-90 32 32)" filter="url(#rough)" stroke-width="4.6">
-            <circle cx="32" cy="32" r="27" stroke="#f8c8c3"/>
-            <circle id="fox-gauge-ring" cx="32" cy="32" r="27" stroke="#e35c64" stroke-dasharray="169.65" stroke-dashoffset="169.65" class="transition-all duration-300"/>
+      <button id="fox-assist-btn" aria-label="Fox Assist Gauge" class="absolute rounded-full active:scale-95 transition" style="right:6.4%;top:16.5%;height:80.4%;aspect-ratio:1">
+        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 508 508" fill="none">
+          <circle cx="254" cy="254" r="244" fill="#fffeed"/>
+          <g transform="rotate(-90 254 254)" stroke-width="38">
+            <circle cx="254" cy="254" r="203" stroke="#ffc6c2"/>
+            <circle id="fox-gauge-ring" cx="254" cy="254" r="203" pathLength="100" stroke="#fc6a79" stroke-dasharray="100" stroke-dashoffset="100" class="transition-all duration-300"/>
           </g>
         </svg>
-        <img src="images/fox_face.png" alt="" draggable="false" class="absolute" style="left:12%;top:17%;width:76%;height:66%;object-fit:contain" />
-        <span id="fox-ready-tag" class="hidden absolute left-1/2 -translate-x-1/2 -bottom-1 bg-[#1f2d6e] text-white text-[11px] font-bold px-2 rounded-full">TAP!</span>
+        <img src="images/hud_ring.png" alt="" draggable="false" class="absolute inset-0 w-full h-full" />
+        <img src="images/fox_face.png" alt="" draggable="false" class="absolute" style="left:21.5%;top:18.5%;width:57.5%;height:58.5%;object-fit:contain" />
+        <span id="fox-ready-tag" class="hidden absolute left-1/2 -translate-x-1/2 -bottom-1 bg-[#00424f] text-white text-[11px] font-bold px-2 rounded-full">TAP!</span>
       </button>
-      <img src="images/awning.png" alt="" draggable="false" class="awning" />
     </header>
 
     <!-- ================= CUSTOMER AREA (Upper Middle) ================= -->
     <section id="customer-area" class="relative flex-1 min-h-0 px-[2.75cqw] pt-[3cqw] flex flex-col justify-end">
-      <!-- Fox Pop-up Overlay during Assist -->
-      <div id="fox-popup" class="hidden pointer-events-none absolute inset-0 z-30 items-center justify-center bg-[#f9f3de]/60">
-        <div class="fox-assist-active flex flex-col items-center">
-          <div class="rounded-full bg-[#fefeee] w-24 h-24 flex items-center justify-center"><img src="images/fox_face.png" alt="" draggable="false" class="w-20 h-20 object-contain" /></div>
-          <div class="bg-[#e35c64] text-white text-sm font-bold px-3 py-0.5 rounded-full -mt-2">Auto-serving! <span id="fox-assist-timer">3</span>s</div>
-        </div>
-      </div>
-
       <!-- Floating Score Container -->
       <div id="floating-layer" class="pointer-events-none absolute inset-0 z-40 overflow-hidden"></div>
 
@@ -505,33 +535,34 @@
       <button id="trash-btn" aria-label="Trash" title="Discard Crepe or Drink" class="asset " style="left:67.70%;top:80.53%;width:31.56%;height:18.40%"><img src="images/trash.png" alt="" draggable="false" class="" /></button>
     </section>
 
+    <!-- Auto-serve: dimmed screen with the cooking fox in the middle -->
+    <div id="fox-popup" class="hidden">
+      <img class="fox-cooking" src="images/fox_cooking.png" alt="" draggable="false" />
+    </div>
+    <!-- Pink pulsing edge while auto-serve runs -->
+    <div id="rush-glow" class="hidden" aria-hidden="true"></div>
+
     <!-- ================= COUNTDOWN (blocks taps until the round starts) ================= -->
     <div id="countdown" class="hidden" aria-live="assertive"></div>
 
     <!-- ================= START SCREEN OVERLAY ================= -->
     <div id="start-screen">
-      <header class="landing-top">
-        <h1 class="landing-sign"><img src="images/landing_sign.png" alt="J Fox Crepes" draggable="false" /></h1>
-        <img class="awning" src="images/awning.png" alt="" draggable="false" />
-      </header>
-      <div class="landing-main">
-        <div class="landing-art">
-          <div id="landing-menu" aria-hidden="true"></div>
-          <img class="landing-fox" src="images/landing_fox.png" alt="Pink and white fox in a crepe shop uniform" draggable="false" />
-        </div>
-        <div class="landing-gap"></div>
-        <button id="play-btn" class="img-btn" aria-label="Start"><img src="images/btn_start.png" alt="" draggable="false" /></button>
-      </div>
+      <div class="gap-top"></div>
+      <h1 class="contents"><img class="landing-logo" src="images/logo_heart.png" alt="J-Fox Crepes" draggable="false" /></h1>
+      <div class="gap-mid"></div>
+      <button id="play-btn" class="img-btn" aria-label="Start"><img src="images/btn_start.png" alt="" draggable="false" /></button>
+      <div class="gap-low"></div>
+      <p class="credits">Non-profitable Fan Project<br />Music : Pecan Pie, Case Portman Audio</p>
     </div>
 
     <!-- ================= GAME OVER SCREEN OVERLAY ================= -->
     <div id="gameover-screen" class="hidden">
       <div class="receipt">
-        <img class="receipt-logo" src="images/receipt_fox.svg" alt="" draggable="false" />
+        <img class="receipt-logo" src="images/logo_receipt.png" alt="J-Fox Crepes" draggable="false" />
         <div id="go-date" class="receipt-date"></div>
 
         <div class="receipt-line"><span>Orders</span><span id="go-orders">0</span></div>
-        <div class="receipt-line receipt-total"><span>Score</span><span id="go-score">0</span></div>
+        <div class="receipt-line"><span>Score</span><span id="go-score">0</span></div>
 
         <div id="save-score-box">
           <input id="nickname-input" type="text" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off" />
@@ -572,8 +603,12 @@
     let auth = null;
     let currentUser = null;
     let firebaseReady = false;
-    let leaderboardData = [];
-    let savedTs = null; // marks the score saved from the current receipt
+    let leaderboardData = []; // the ten rows on the receipt
+    let remoteRows = [];      // every score in the online leaderboard
+    let localRows = [];       // scores from this page, shown until the online copy arrives
+    let unsent = [];          // scores waiting for a connection
+    let roundId = null;       // one per round, so renaming moves a score instead of adding another
+    let savedKey = null;      // the player whose line is picked out on the receipt
     let unsubscribeLB = null;
 
     async function initFirebase() {
@@ -600,6 +635,10 @@
         if (firebaseReady) {
           document.getElementById('lb-status').textContent = '';
           subscribeLeaderboard();
+          localRows.forEach((r) => { if (r.uid === 'this-device') r.uid = currentUser.uid; });
+          if (savedKey) savedKey = savedKey.replace('this-device|', `${currentUser.uid}|`);
+          unsent.splice(0).forEach(sendScore);
+          refreshLeaderboard();
         }
       } catch (err) {
         console.warn('Firebase unavailable, using in-memory leaderboard:', err);
@@ -621,13 +660,14 @@
                 name: String(d.name || 'Chef').slice(0, 12),
                 score: d.score,
                 orders: d.orders || 0,
-                ts: d.ts || 0
+                ts: d.ts || 0,
+                uid: d.uid ? String(d.uid) : '',
+                round: d.round ? String(d.round) : ''
               });
             }
           });
-          rows.sort((a, b) => b.score - a.score || a.ts - b.ts);
-          leaderboardData = rows.slice(0, 10);
-          renderLeaderboard();
+          remoteRows = rows;
+          refreshLeaderboard();
         },
         (error) => {
           console.warn('Leaderboard snapshot error:', error);
@@ -635,35 +675,90 @@
       );
     }
 
-    async function saveScoreToLeaderboard(name, score, orders) {
-      const cleanName = (name || 'Fox Chef').trim().slice(0, 12) || 'Fox Chef';
-      const entry = { name: cleanName, score, orders, ts: Date.now() };
-      savedTs = entry.ts;
+    /* ---- Leaderboard rules ----
+       One line per player, with their best score. A player is a device + a name:
+       two people with the same name on different phones stay apart, and friends sharing
+       a phone each get a line. Older scores have no device ID, so they group by name. */
+    const tidyName = (name) => String(name || '').trim().replace(/\s+/g, ' ').slice(0, 12);
+    const playerKey = (row) => `${row.uid || 'old'}|${tidyName(row.name).toLowerCase()}`;
 
-      // Update local view immediately
-      leaderboardData = [...leaderboardData, entry]
-        .sort((a, b) => b.score - a.score || a.ts - b.ts)
-        .slice(0, 10);
+    // All scores, counting each round once. If a round was saved again under another name, the last one wins.
+    function allScores() {
+      const rounds = new Map();
+      const rows = [];
+      [...remoteRows, ...localRows].forEach((r) => {
+        if (!r.round) { rows.push(r); return; }
+        const seen = rounds.get(r.round);
+        if (!seen || r.ts > seen.ts) rounds.set(r.round, r);
+      });
+      return rows.concat([...rounds.values()]);
+    }
+
+    function bestPerPlayer() {
+      const best = new Map();
+      allScores().forEach((r) => {
+        const b = best.get(playerKey(r));
+        if (!b || r.score > b.score || (r.score === b.score && r.ts < b.ts)) best.set(playerKey(r), r);
+      });
+      return [...best.values()].sort((a, b) => b.score - a.score || a.ts - b.ts);
+    }
+
+    function refreshLeaderboard() {
+      leaderboardData = bestPerPlayer().slice(0, 10);
       renderLeaderboard();
+    }
 
-      if (firebaseReady && currentUser && db) {
-        try {
-          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-          await addDoc(colRef, entry);
-          return true;
-        } catch (err) {
-          console.warn('Save failed:', err);
-          return false;
-        }
+    async function sendScore(entry) {
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+      try {
+        await addDoc(colRef, entry);
+        return true;
+      } catch (err) {
+        console.warn('Save failed, trying without the device ID:', err);
       }
-      return true;
+      try { // in case the database rules only accept the original four fields
+        const { name, score, orders, ts } = entry;
+        await addDoc(colRef, { name, score, orders, ts });
+        localRows = localRows.filter((r) => r !== entry);
+        refreshLeaderboard();
+        return true;
+      } catch (err) {
+        console.warn('Save failed:', err);
+        return false;
+      }
+    }
+
+    const deviceId = () => (currentUser ? currentUser.uid : 'this-device');
+
+    // Returns { sent, best }: whether it reached the online leaderboard, and this player's earlier best
+    async function saveScoreToLeaderboard(name, score, orders) {
+      const entry = { name: tidyName(name), score, orders, ts: Date.now(), uid: deviceId(), round: roundId };
+      savedKey = playerKey(entry);
+      const earlier = allScores().filter((r) => playerKey(r) === savedKey && r.round !== roundId).map((r) => r.score);
+      const best = earlier.length ? Math.max(...earlier) : null;
+      localRows.push(entry);
+      refreshLeaderboard();
+      if (!(firebaseReady && currentUser && db)) {
+        unsent = unsent.filter((e) => e.round !== entry.round).concat(entry);
+        return { sent: false, best };
+      }
+      return { sent: await sendScore(entry), best };
+    }
+
+    // The player's name is remembered on this device
+    const NAME_KEY = 'jfox-crepes-name';
+    function rememberedName() {
+      try { return tidyName(localStorage.getItem(NAME_KEY)); } catch (err) { return ''; }
+    }
+    function rememberName(name) {
+      try { localStorage.setItem(NAME_KEY, name); } catch (err) { /* private browsing: just ask again next time */ }
     }
 
     function renderLeaderboard() {
       // Always ten lines, with the score just saved picked out
       document.getElementById('lb-list-go').innerHTML = Array.from({ length: 10 }, (_, i) => {
         const row = leaderboardData[i];
-        const cls = !row ? 'open' : row.ts === savedTs ? 'you' : '';
+        const cls = !row ? 'open' : playerKey(row) === savedKey ? 'you' : '';
         return `<li class="${cls}"><span class="who"><span class="num">${i + 1}.</span><span class="name">${
           row ? escapeHtml(row.name) : '------'}</span></span><span>${row ? row.score.toLocaleString('en-US') : '--'}</span></li>`;
       }).join('');
@@ -806,7 +901,7 @@
       if (isMuted) stopIce();
       else prepareSounds();
       syncMusic();
-      document.querySelector('#mute-btn img').src = src(isMuted ? 'icon_sound_off' : 'icon_sound_on');
+      document.querySelector('#mute-btn img').src = src(isMuted ? 'hud_sound_off' : 'hud_sound_on');
     });
 
     /* ================================================================
@@ -843,23 +938,36 @@
       cup_cola: 'cup_cola.svg',
       cup_empty: 'cup_empty.svg',
       cup_lemonade: 'cup_lemonade.svg',
-      customer_cat_angry: 'customer_cat_angry.png',
-      customer_cat_happy: 'customer_cat_happy.png',
-      customer_cat_waiting: 'customer_cat_waiting.png',
-      customer_lamb_angry: 'customer_lamb_angry.png',
-      customer_lamb_happy: 'customer_lamb_happy.png',
-      customer_lamb_waiting: 'customer_lamb_waiting.png',
-      customer_pup_angry: 'customer_pup_angry.png',
-      customer_pup_happy: 'customer_pup_happy.png',
-      customer_pup_waiting: 'customer_pup_waiting.png',
+      customer_bee_angry: 'customer_bee_angry.png',
+      customer_bee_happy: 'customer_bee_happy.png',
+      customer_bee_waiting: 'customer_bee_waiting.png',
+      customer_bunny_angry: 'customer_bunny_angry.png',
+      customer_bunny_happy: 'customer_bunny_happy.png',
+      customer_bunny_waiting: 'customer_bunny_waiting.png',
+      customer_orca_angry: 'customer_orca_angry.png',
+      customer_orca_happy: 'customer_orca_happy.png',
+      customer_orca_waiting: 'customer_orca_waiting.png',
+      customer_panda_angry: 'customer_panda_angry.png',
+      customer_panda_happy: 'customer_panda_happy.png',
+      customer_panda_waiting: 'customer_panda_waiting.png',
+      customer_sun_angry: 'customer_sun_angry.png',
+      customer_sun_happy: 'customer_sun_happy.png',
+      customer_sun_waiting: 'customer_sun_waiting.png',
+      customer_tiger_angry: 'customer_tiger_angry.png',
+      customer_tiger_happy: 'customer_tiger_happy.png',
+      customer_tiger_waiting: 'customer_tiger_waiting.png',
+      customer_tomato_angry: 'customer_tomato_angry.png',
+      customer_tomato_happy: 'customer_tomato_happy.png',
+      customer_tomato_waiting: 'customer_tomato_waiting.png',
       drink_machine: 'drink_machine.png',
       fox_face: 'fox_face.png',
       griddle: 'griddle.png',
       griddle_on: 'griddle_on.png',
+      hud_ring: 'hud_ring.png',
       hud_score: 'hud_score.png',
+      hud_sound_off: 'hud_sound_off.png',
+      hud_sound_on: 'hud_sound_on.png',
       hud_timer: 'hud_timer.png',
-      icon_sound_off: 'icon_sound_off.svg',
-      icon_sound_on: 'icon_sound_on.svg',
       topping_banana: 'topping_banana.png',
       topping_chocolate: 'topping_chocolate.png',
       topping_strawberry: 'topping_strawberry.png',
@@ -877,16 +985,9 @@
       return `<div class="cone">${layers.map((n) => img(n, 'layer')).join('')}</div>`;
     }
 
-    // The three menu cards on the landing page
-    document.getElementById('landing-menu').innerHTML = [
-      [['strawberry', 'chocolate'], 'choco', 7],
-      [['strawberry'], 'berry', 40.1],
-      [['strawberry', 'banana'], 'choco', 71.8]
-    ].map(([tops, sauce, y]) => `<div class="card" style="top:${y}%">${coneHTML(tops, sauce)}</div>`).join('');
-
     // Each customer needs images/customer_<name>_waiting, _happy and _angry in ART.
     // Add a name here to add a customer.
-    const CUSTOMER_STYLES = ['lamb', 'pup', 'cat'];
+    const CUSTOMER_STYLES = ['orca', 'bee', 'sun', 'tomato', 'panda', 'bunny', 'tiger'];
 
     // Preload everything so nothing pops in late
     window.__preload = Object.keys(ART).map((n) => { const i = new Image(); i.src = src(n); return i; });
@@ -1023,7 +1124,7 @@
       const tPct = Math.max(0, Math.min(100, (timeLeft / ROUND_SECONDS) * 100));
       const tBar = document.getElementById('timer-bar');
       tBar.style.width = `${tPct}%`;
-      tBar.style.background = tPct > 40 ? '#a5c082' : tPct > 18 ? '#f7bd45' : '#dc4a58';
+      tBar.style.background = tPct > 40 ? '#b0dd84' : tPct > 18 ? '#f7bd45' : '#dc4a58';
 
       const comboBadge = document.getElementById('combo-badge');
       if (combo >= 2) {
@@ -1035,10 +1136,8 @@
         comboBadge.classList.remove('flex');
       }
 
-      // Fox Gauge ring circumference = 2 * pi * 27 ≈ 169.65
       const ring = document.getElementById('fox-gauge-ring');
-      const circumference = 169.65;
-      ring.style.strokeDashoffset = `${circumference * (1 - foxGauge / 100)}`;
+      ring.style.strokeDashoffset = `${100 - foxGauge}`;
 
       const foxBtn = document.getElementById('fox-assist-btn');
       const readyTag = document.getElementById('fox-ready-tag');
@@ -1059,7 +1158,7 @@
 
       const doSpawn = () => {
         if (!gameActive) return;
-        // Never show the same animal twice at once
+        // The same character is never on screen twice at once
         const taken = customers.filter(Boolean).map((c) => c.style);
         const free = CUSTOMER_STYLES.filter((c) => !taken.includes(c));
         const pool = free.length ? free : CUSTOMER_STYLES;
@@ -1420,8 +1519,7 @@
       sfx.foxStart();
 
       document.getElementById('fox-popup').classList.remove('hidden');
-      document.getElementById('fox-popup').classList.add('flex');
-      document.getElementById('fox-assist-timer').textContent = foxAssistTimer;
+      document.getElementById('rush-glow').classList.remove('hidden');
       renderHUD();
 
       // Empty places fill at the faster rate straight away
@@ -1439,7 +1537,6 @@
 
       foxCountdownInterval = setInterval(() => {
         foxAssistTimer--;
-        document.getElementById('fox-assist-timer').textContent = Math.max(0, foxAssistTimer);
         if (foxAssistTimer <= 0) {
           stopFoxAssist();
         }
@@ -1451,7 +1548,7 @@
       clearInterval(foxAssistLoop);
       clearInterval(foxCountdownInterval);
       document.getElementById('fox-popup').classList.add('hidden');
-      document.getElementById('fox-popup').classList.remove('flex');
+      document.getElementById('rush-glow').classList.add('hidden');
       renderHUD();
     }
 
@@ -1505,7 +1602,9 @@
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('gameover-screen').classList.add('hidden');
       document.getElementById('save-score-btn').disabled = false;
-      savedTs = null;
+      savedName = null;
+      savedKey = null;
+      roundId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       document.getElementById('save-feedback').textContent = '';
 
       clearInterval(timerInterval);
@@ -1581,19 +1680,47 @@
       }).replace(',', '');
       document.getElementById('gameover-screen').classList.remove('hidden');
       renderLeaderboard();
+
+      // Returning players: fill in the name and save by itself
+      const known = rememberedName();
+      document.getElementById('nickname-input').value = known;
+      if (known && score > 0) saveCurrentScore(true);
     }
 
     // Buttons wiring
     document.getElementById('play-btn').addEventListener('click', startGame);
     document.getElementById('replay-btn').addEventListener('click', startGame);
 
-    document.getElementById('save-score-btn').addEventListener('click', async () => {
+    let savedName = null; // the name this round is saved under
+    async function saveCurrentScore(auto) {
       const btn = document.getElementById('save-score-btn');
       const input = document.getElementById('nickname-input');
       const fb = document.getElementById('save-feedback');
+      const name = tidyName(input.value);
+      if (!name) {
+        fb.textContent = 'Type your name first.';
+        input.focus();
+        return;
+      }
+      const round = roundId;
       btn.disabled = true;
-      const ok = await saveScoreToLeaderboard(input.value, score, ordersServed);
-      fb.textContent = ok && firebaseReady ? 'Saved to the leaderboard!' : 'Saved, but offline: on this page only.';
+      savedName = name;
+      if (!auto) rememberName(name);
+      fb.textContent = 'Saving...';
+      const { sent, best } = await saveScoreToLeaderboard(name, score, ordersServed);
+      if (round !== roundId || savedName !== name) return; // a new round or name took over meanwhile
+      const news = best === null ? `Saved as ${name}.`
+        : score > best ? 'New best score! Saved.'
+        : `Saved. Your best is still ${best.toLocaleString('en-US')}.`;
+      fb.textContent = (sent ? news : 'Offline: saved on this page only.') + (auto ? '\nNot you? Change the name.' : '');
+    }
+    document.getElementById('save-score-btn').addEventListener('click', () => saveCurrentScore(false));
+    document.getElementById('nickname-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !document.getElementById('save-score-btn').disabled) { e.target.blur(); saveCurrentScore(false); }
+    });
+    // Changing the name wakes SAVE up again, and the score moves to the new name
+    document.getElementById('nickname-input').addEventListener('input', (e) => {
+      document.getElementById('save-score-btn').disabled = savedName !== null && tidyName(e.target.value) === savedName;
     });
 
     // Initial render
